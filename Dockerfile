@@ -14,7 +14,7 @@ COPY --chown=node:node --from=build /app/dist ./dist
 COPY --chown=node:node package.json ./
 COPY --chown=node:node server ./server
 COPY --chown=node:node drizzle ./drizzle
-COPY --chown=node:node src/league.js ./src/league.js
+COPY --chown=node:node src/league.js src/competition.js ./src/
 RUN mkdir -p /app/data && chown node:node /app/data
 USER node
 ENV NODE_ENV=production

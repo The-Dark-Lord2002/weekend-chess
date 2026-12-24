@@ -12,6 +12,7 @@ import {
   Swords,
 } from "lucide-react";
 import { Piece } from "./art";
+import { Clock, MatchStatus, useTime } from "./Tournament";
 import { replay } from "./league";
 
 const names = {
@@ -36,6 +37,7 @@ function Tool({ label, icon: Icon, onClick, disabled }) {
   );
 }
 export function Play({
+  league,
   game: g,
   me,
   avatar,
@@ -62,8 +64,15 @@ export function Play({
   const last = history[ply - 1];
   const side = chess.turn() === "w" ? "white" : "black",
     mine = isDemo || [g.white, g.black].includes(me);
+  const timed = !!league.control;
+  const now = useTime(timed && !g.result && !!(g.clock || g.ready), 200);
+  const started = !timed || (g.clock && now >= g.clock.since);
   const canPlay =
-    !blocked && !g.result && ply === count && (isDemo || g[side] === me);
+    started &&
+    !blocked &&
+    !g.result &&
+    ply === count &&
+    (isDemo || g[side] === me);
   const targets = selected
     ? chess.moves({ square: selected, verbose: true })
     : [];
@@ -103,9 +112,9 @@ export function Play({
   }
   function player(color) {
     const id = g[color],
-      turn = !g.result && side === color;
+      turn = !g.result && started && side === color;
     return (
-      <div className="player row">
+      <div className={"player row" + (timed ? " timed" : "")}>
         <div className="line">
           {avatar(id)}
           <b>
@@ -129,7 +138,10 @@ export function Play({
                   : "To move"}
           </span>
         )}
-        {g.result && (
+        {timed && !g.result && (
+          <Clock g={g} control={league.control} now={now} color={color} />
+        )}
+        {g.result && !g.void && (
           <b>
             {g.result === "½–½"
               ? "½"
@@ -219,6 +231,14 @@ export function Play({
           )}
         </div>
         {player(flip ? "black" : "white")}
+        <MatchStatus
+          l={league}
+          g={g}
+          me={me}
+          act={act}
+          blocked={blocked}
+          now={now}
+        />
       </section>
       <aside>
         <section className="card moves">
@@ -314,6 +334,10 @@ export function Play({
               </div>
             ) : !mine ? (
               <span>Watching this game</span>
+            ) : !started ? (
+              <span className="muted">
+                {g.clock ? "Get ready…" : "Check in below the board"}
+              </span>
             ) : g.offer && g.offer !== me ? (
               <>
                 <button

@@ -12,6 +12,7 @@ export function generateKey() {
   ).join("");
 }
 export async function send(data) {
+  const sent = Date.now();
   const response = await fetch("./api/league", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -19,5 +20,7 @@ export async function send(data) {
     signal: AbortSignal.timeout(12000),
   });
   if (!response.ok) throw Error("Network problem.");
-  return response.json();
+  const result = await response.json();
+  result.offset = result.serverTime - (sent + Date.now()) / 2;
+  return result;
 }

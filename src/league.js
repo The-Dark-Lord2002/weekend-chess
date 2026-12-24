@@ -61,39 +61,51 @@ export function schedule(players, twice = false) {
 }
 
 export function standings(league) {
+  const chess = league.scoring === "chess";
+  const win = chess ? 1 : 3,
+    draw = chess ? 0.5 : 1;
+  const swiss = league.format === "swiss";
   const rows = league.players.map((p) => ({
     ...p,
     w: 0,
     d: 0,
     l: 0,
+    byes: swiss ? league.byes?.filter((b) => b.id === p.id).length || 0 : 0,
     points: 0,
   }));
   for (const g of league.games) {
-    if (!g.result) continue;
+    if (!g.result || g.void) continue;
     for (const side of ["white", "black"]) {
       const row = rows.find((p) => p.id === g[side]);
       if (g.result === "½–½") {
         row.d++;
-        row.points += 1;
+        row.points += draw;
       } else if ((g.result === "1–0") === (side === "white")) {
         row.w++;
-        row.points += 3;
+        row.points += win;
       } else row.l++;
     }
   }
+  for (const row of rows) row.points += win * row.byes;
+  const byId = new Map(rows.map((r) => [r.id, r]));
   for (const row of rows) {
+    row.buchholz = 0;
     row.direct = 0;
     for (const g of league.games) {
-      if (!g.result || ![g.white, g.black].includes(row.id)) continue;
+      if (!g.result || g.void || ![g.white, g.black].includes(row.id)) continue;
       const white = g.white === row.id;
-      const other = rows.find((p) => p.id === (white ? g.black : g.white));
+      const other = byId.get(white ? g.black : g.white);
+      row.buchholz += other.points;
       if (other.points !== row.points || other.w !== row.w) continue;
       row.direct +=
-        g.result === "½–½" ? 1 : (g.result === "1–0") === white ? 3 : 0;
+        g.result === "½–½" ? draw : (g.result === "1–0") === white ? win : 0;
     }
   }
   const compare = (a, b) =>
-    b.points - a.points || b.w - a.w || b.direct - a.direct;
+    b.points - a.points ||
+    (swiss && b.buchholz - a.buchholz) ||
+    b.w - a.w ||
+    b.direct - a.direct;
   rows.sort(compare);
   rows.forEach(
     (row, i) =>

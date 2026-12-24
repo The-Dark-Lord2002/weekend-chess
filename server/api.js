@@ -1,5 +1,8 @@
-import { schedule, updateGame } from "../src/league.js";
+import { schedule } from "../src/league.js";
 
+import { timeControl, swissMax } from "../src/competition.js";
+import { settings, launch, arenaQueue } from "./tournaments.js";
+import { expire, play } from "./clocks.js";
 class GameError extends Error {}
 function check(ok, message) {
   if (!ok) throw new GameError(message);
@@ -29,7 +32,7 @@ async function digest(key) {
     ),
   );
 }
-async function handle(db, msg) {
+async function handle(db, msg, now) {
   check(msg && typeof msg.type === "string", "Invalid request.");
   const key = await digest(msg.token);
   const { type } = msg;
@@ -39,20 +42,31 @@ async function handle(db, msg) {
     "Enter the 16-character code or paste the invite link.",
   );
   // Compare-and-swap prevents two simultaneous board updates from overwriting each other.
-  for (let attempt = 0; attempt < 5; attempt++) {
-    let data, rev;
+  for (let attempt = 0; attempt < 38; attempt++) {
+    let data, rev, original, expired;
     if (type === "create") {
       const duel = msg.mode === "duel";
       const capacity = duel ? 2 : Number(msg.capacity ?? 4);
       check(
-        Number.isInteger(capacity) && capacity >= 2 && capacity <= 16,
-        "Choose 2 to 16 players.",
+        Number.isInteger(capacity) && capacity >= 2 && capacity <= 32,
+        "Choose 2 to 32 players.",
       );
+      let options, control;
+      try {
+        options = settings(msg, capacity, duel);
+        control = timeControl(msg);
+        if (options.format === "arena" && (!control || control.daily))
+          throw Error("Select a live clock for arena games.");
+      } catch (e) {
+        throw new GameError(e.message);
+      }
       data = {
         league: {
           code,
           name: duel ? "1 vs 1 duel" : clean(msg.league, 38),
           duel,
+          control,
+          ...options,
           hostColor: duel
             ? ["white", "black"].includes(msg.color)
               ? msg.color
@@ -82,7 +96,7 @@ async function handle(db, msg) {
     if (type === "create" || type === "join") {
       if (player) return { league, player, rev };
       check(
-        !league.games.length,
+        !league.games.length && !league.start,
         "Play has started. Use your private sign-in link to return.",
       );
       check(
@@ -112,9 +126,20 @@ async function handle(db, msg) {
         player,
         "Seat unavailable. Use your personal sign-in link or the original browser.",
       );
-      if (type === "resume")
+      const target = league.games.find((g) => g.id === msg.game);
+      const previouslyOpen = target && !target.result;
+      const changed = (expired = expire(league, now));
+      if (type === "resume" && !changed)
         return msg.rev === rev ? { rev, player } : { league, player, rev };
-      if (
+      if (type === "resume" || (changed && previouslyOpen && target.result)) {
+        // Commit clock expirations even if a late move triggered this read.
+      } else if (type === "queue" || type === "leaveQueue") {
+        try {
+          arenaQueue(league, player, now, type === "queue");
+        } catch (e) {
+          throw new GameError(e.message);
+        }
+      } else if (
         [
           "rematch",
           "cancelRematch",
@@ -155,8 +180,29 @@ async function handle(db, msg) {
           player === league.players[0].id,
           "Only the host can start the league.",
         );
+        if (msg.early === true && !league.start && !league.games.length) {
+          const count = league.players.length;
+          check(
+            count >=
+              (league.format === "groups"
+                ? 8
+                : league.format === "swiss"
+                  ? 4
+                  : 2),
+            "More players are needed for this format.",
+          );
+          check(
+            msg.expected === count,
+            "Roster changed. Check the latest list and confirm again.",
+          );
+          league.capacity = count;
+          if (league.format === "swiss")
+            league.rounds = Math.min(league.rounds, swissMax(count));
+        }
         check(
-          !league.games.length && league.players.length === league.capacity,
+          !league.start &&
+            !league.games.length &&
+            league.players.length === league.capacity,
           "Wait for every player before starting.",
         );
         const date = new Date(msg.start + "T12:00:00Z");
@@ -167,17 +213,45 @@ async function handle(db, msg) {
           "Choose a valid date.",
         );
         league.start = msg.start;
-        league.games = schedule(league.players, league.twice);
+        launch(league, now);
       } else {
         const game = league.games.find((g) => g.id === msg.game);
         check(game, "Unknown match.");
         try {
-          updateGame(game, player, msg);
+          if (type === "move") original = JSON.stringify(game);
+          play(league, game, player, msg, now);
         } catch (e) {
           throw new GameError(e.message);
         }
       }
     }
+    if (type === "move" && !league.games[msg.game - 1]?.result && !expired) {
+      const index = msg.game - 1;
+      const game = league.games[index];
+      const path = "$.league.games[" + index + "]";
+      // Persist one board only if neither its position nor its draw offer changed.
+      const current = await db
+        .prepare(
+          "UPDATE leagues SET body=json_set(body,?,json(?),?,revision+1), revision=revision+1 WHERE code=? AND json_extract(body,?)=json(?) RETURNING revision,body",
+        )
+        .bind(
+          path,
+          JSON.stringify(game),
+          path + ".updated",
+          code,
+          path,
+          original,
+        )
+        .first();
+      if (current)
+        return {
+          league: JSON.parse(current.body).league,
+          player,
+          rev: current.revision,
+        };
+      continue;
+    }
+    league.fullRev = rev + 1;
     const body = JSON.stringify(data);
     const result =
       rev === 0
@@ -196,9 +270,22 @@ async function handle(db, msg) {
   throw new GameError("The board changed. Please try again.");
 }
 
-export async function api(db, msg) {
+export async function api(db, msg, now = Date.now()) {
   try {
-    return await handle(db, msg);
+    const reply = await handle(db, msg, now);
+    // A client with a recent full roster needs only the changed boards.
+    if (
+      reply.league &&
+      msg.delta === true &&
+      ["resume", "move"].includes(msg.type) &&
+      Number.isInteger(msg.rev) &&
+      msg.rev >= reply.league.fullRev &&
+      msg.rev < reply.rev
+    ) {
+      reply.boards = reply.league.games.filter((g) => g.updated > msg.rev);
+      delete reply.league;
+    }
+    return { ...reply, serverTime: now };
   } catch (e) {
     if (e instanceof GameError) return { error: e.message };
     console.error("League storage failure", e.name);

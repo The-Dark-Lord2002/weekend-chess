@@ -2,14 +2,31 @@
 
 [Play online](https://weekend-chess-club.silkymaple1024.chatgpt.site/) · [Local practice](https://the-dark-lord2002.github.io/weekend-chess/?practice)
 
-Play a private chess season with friends. The public practice board works on a single device. Use **Create league** to switch to online play.
+Play a private chess season with friends. The public practice board works on a single device. Use **Tournament** to switch to online play.
 
 For a **1 vs 1** duel, choose your color or leave it random and share the invitation with one friend. The board opens when your friend joins. An accepted rematch swaps colors and keeps the match history. Duel results never affect league points.
 
-1. Choose a league name and display name. The default four-player season has six games across three rounds. Home and away gives everyone both colors against each friend.
+## Set up a club event
+
+1. Select **Tournament** and choose the format and capacity, up to 32 players including the organizer. Try **Swiss**, **30 players**, **6 rounds** and **Rapid 10+0** for a university event. This schedules 90 games across 15 boards. Budget at least two hours plus check-in and breaks.
 2. Share **Copy invite link** only with your group. It allows a visitor to claim an open seat. Each player should save **My seat → Copy private link** in a password manager. The private link signs you in on another device. Do not send it to the group.
-3. When everyone has joined, the host selects **Start league**. Dates are suggestions. All fixtures can be played immediately. Select any game under **Schedule** to play or spectate.
-4. A win is 3 points, a draw 1 and a loss 0. Ties are settled by total wins and then points among the still-tied players. If those are equal, the rank is shared. The champion appears after the last result.
+3. When everyone has joined, select **Start league**. You can also confirm a smaller roster before play. For a no-show after pairings, the host can open an unstarted board and record a forfeit.
+4. Open **Schedule** to play or spectate. For timed matches, both players select **Ready to play**. The first check-in lasts two minutes, or seven days for daily games. Once both are ready, a four-second countdown precedes White’s clock. In an arena, entering the queue is your check-in.
+5. The clock runs on the server even when you close the page. A flag is recorded on the next server request. A move must reach the server before time runs out. Short controls are sensitive to lag and best for casual play.
+
+### Formats
+
+- Round-robin and home and away schedule every opponent once or twice. Weekly dates are suggestions.
+- Swiss pairs similar scores after each round, avoiding repeat opponents. The unpaired player receives a win’s points, without a second bye. A minimum of four players is required. Choose up to ten rounds or half the field, whichever is smaller.
+- Knockout advances winners and replays draws with colors reversed. The first stage uses byes for uneven brackets.
+- Groups + knockout splits at least eight players into pools and then runs playoffs. At 30 players there are six groups of five. Six winners and the two strongest runners-up by points per game, then win rate, reach the quarterfinals. Random seeds break unresolved qualification ties.
+- Arena lasts 15–180 minutes. Select **Find opponent** to queue for up to 90 seconds. Rejoin after each game. Only games completed by the deadline count.
+
+### Scoring and time controls
+
+Select football (3/1/0) or chess (1/½/0) scoring. Swiss uses opponents’ combined scores (Buchholz) as the first tiebreak. Ties then use total wins and points among still-tied players. Equal ranks share the title except in elimination events.
+
+UltraBullet, Bullet, Blitz, Rapid, Classical, Daily, Custom and Untimed are available. For example, 3+2 means three minutes per side plus two seconds after each move. Daily resets each turn. The arena requires a live clock. Duel rematches keep the chosen control.
 
 Use the league name to switch between saved seasons and practice. Clearing browser data signs you out. Lost seats cannot be recovered without a saved link or a signed-in device. The host cannot play for other members.
 
@@ -19,8 +36,8 @@ Use Node 24 and run `npm ci`, `npm test` and `npm run dev`. For a single local s
 
 ## Hosting
 
-The website and API run on one origin. The browser checks for changes every 1.8 seconds while visible. A server validates each action with chess.js and conditionally updates the league revision to prevent concurrent overwrites. Only a hash of each personal sign-in key is persisted server-side. The league code grants lobby entry until the roster fills.
+The website and API run on one origin. Visible clients request updates every 0.35–1.7 seconds, depending on the clock. A server validates each action with chess.js and conditionally updates the league revision to prevent concurrent overwrites. Only a hash of each personal sign-in key is persisted server-side. The league code grants lobby entry until the roster fills.
 
 The hosted Worker build uses `npm run build:site` and the D1 binding DB. Apply schema migrations from drizzle in order. The Worker bundles the full client and serves the same league API as the local server. GitHub Pages by itself can only serve static files.
 
-This is a casual league without clocks or stakes. No email, password, or GitHub account is required.
+This is a casual club app. It has no ratings, cash stakes or anti-cheat system. No email, password, or GitHub account is required.

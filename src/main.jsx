@@ -20,13 +20,17 @@ import {
 } from "lucide-react";
 import { Avatar } from "./art";
 import { Play } from "./play";
+import { demoLeague, standings, updateGame, weekend } from "./league";
 import {
-  demoLeague,
-  roundDate,
-  standings,
-  updateGame,
-  weekend,
-} from "./league";
+  Setup,
+  Arena,
+  EventInfo,
+  Fixtures,
+  Bracket,
+  eventSummary,
+  calibrate,
+} from "./Tournament";
+import { isDone, swissMax } from "./competition";
 import "./style.css";
 
 const prefix = "wc2:";
@@ -53,6 +57,11 @@ function Modal({ title, close, children }) {
   }, []);
   return (
     <dialog
+      className={
+        ["Create tournament", "1 vs 1 duel"].includes(title)
+          ? "setupDialog"
+          : ""
+      }
       ref={ref}
       onCancel={close}
       onClick={(e) => {
@@ -92,14 +101,19 @@ function App() {
     pending = useRef(false);
   const duel = league.duel;
   const isDemo = league.code === "demo";
+  const arena = league.format === "arena";
   const ownOpen = league.games.filter(
     (g) => !g.result && [g.white, g.black].includes(me),
   );
   const suggested =
+    ownOpen.find((g) => g.clock) ||
+    ownOpen.find((g) => g.ready?.id === me) ||
+    ownOpen.find((g) => g.ready) ||
     ownOpen.find(
       (g) =>
         g.moves.length > 0 && g[g.moves.length % 2 ? "black" : "white"] === me,
-    ) || ownOpen[0];
+    ) ||
+    ownOpen[0];
   const game =
     league.games.find((g) => g.id === match) ||
     (duel ? league.games.at(-1) : suggested) ||
@@ -107,7 +121,7 @@ function App() {
       (g) => !g.result && (isDemo || [g.white, g.black].includes(me)),
     ) ||
     league.games[0];
-  const lobby = !league.games.length;
+  const lobby = !league.games.length && !league.start;
   const host = league.players[0].id === me;
   const link = home + (duel ? "#duel=" : "#join=") + league.code;
   function notify(s) {
@@ -128,13 +142,21 @@ function App() {
   const rev = useRef(0);
   const credentials = useRef(null);
   const [reveal, setReveal] = useState(false);
-  const [capacity, setCapacity] = useState(4);
-  const [twice, setTwice] = useState(false);
+
   const [restoring, setRestoring] = useState(
     !!(recovery || saved()[initialCode]),
   );
   const [returnError, setReturnError] = useState("");
   function receive(res) {
+    calibrate(res.offset);
+    if (res.boards && res.rev > rev.current) {
+      rev.current = res.rev;
+      setLeague((l) => {
+        const games = l.games.slice();
+        for (const game of res.boards) games[game.id - 1] = game;
+        return { ...l, games };
+      });
+    }
     if (res.league && res.rev >= rev.current) {
       rev.current = res.rev;
       setLeague(res.league);
@@ -149,7 +171,11 @@ function App() {
     const code = message.code;
     const token = message.token || saved()[code]?.token;
     try {
-      const data = await send({ ...message, token });
+      const data = await send({
+        ...message,
+        token,
+        ...(message.type === "move" ? { delta: true, rev: rev.current } : {}),
+      });
       if (data.error) {
         notify(data.error);
         return;
@@ -191,11 +217,7 @@ function App() {
     setReturnError("");
     setRestoring(false);
     setMatch(null);
-    setPage(
-      !l.duel && l.games.length && l.games.every((g) => g.result)
-        ? "Standings"
-        : "Play",
-    );
+    setPage(!l.duel && isDone(l) ? "Standings" : "Play");
     close();
     history.replaceState(null, "", location.pathname);
   }
@@ -225,6 +247,15 @@ function App() {
     window.addEventListener("hashchange", reload);
     return () => window.removeEventListener("hashchange", reload);
   }, []);
+  const timed =
+    ownOpen.some((g) => g.clock || g.ready) ||
+    (arena && league.queue?.some((q) => q.id === me));
+  const pollMs =
+    timed && league.control && !league.control.daily
+      ? league.control.base <= 180000
+        ? 350
+        : 650
+      : 1700;
   useEffect(() => {
     const code = league.code;
     if (code === "demo") return;
@@ -238,6 +269,7 @@ function App() {
           type: "resume",
           code,
           token: saved()[code]?.token,
+          delta: true,
           rev: rev.current,
         });
         if (stopped || active.current !== code) return;
@@ -252,7 +284,7 @@ function App() {
         polling = false;
       }
     }
-    const interval = setInterval(poll, 1800);
+    const interval = setInterval(poll, pollMs);
     document.addEventListener("visibilitychange", poll);
     window.addEventListener("online", poll);
     return () => {
@@ -261,7 +293,7 @@ function App() {
       document.removeEventListener("visibilitychange", poll);
       window.removeEventListener("online", poll);
     };
-  }, [league.code]);
+  }, [league.code, pollMs]);
   useEffect(() => {
     if (game && match === null) setMatch(game.id);
   }, [game, match]);
@@ -275,6 +307,14 @@ function App() {
         remember(league.code, { ...seat, name: league.name });
     }
   }, [duel, league.code, league.games.length]);
+  const activeClock = ownOpen.find((g) => g.clock && !league.control?.daily);
+  useEffect(() => {
+    if (activeClock) {
+      setMatch(activeClock.id);
+      setPage("Play");
+      setModal((m) => (m === "Invite players" ? "" : m));
+    }
+  }, [activeClock?.id, league.code]);
   async function act(action) {
     const data = {
       ...action,
@@ -313,14 +353,33 @@ function App() {
       notify("Select and copy the link above.");
     }
   }
+  const early = league.players.length < league.capacity;
+  const canStart =
+    league.players.length >=
+    (league.format === "groups" ? 8 : league.format === "swiss" ? 4 : 2);
+  const roster = early
+    ? {
+        ...league,
+        capacity: league.players.length,
+        rounds: Math.min(league.rounds || 0, swissMax(league.players.length)),
+      }
+    : league;
+  const [expected, setExpected] = useState(0);
   function form(e) {
     e.preventDefault();
     const fields = Object.fromEntries(new FormData(e.target));
     if (modal === "Start league")
-      request({ type: "start", code: league.code, ...fields }).then((r) => {
+      request({
+        type: "start",
+        code: league.code,
+        ...fields,
+        early,
+        expected,
+      }).then((r) => {
         if (r) close();
       });
-    else if (modal === "Create league") enter({ type: "create", ...fields });
+    else if (modal === "Create tournament")
+      enter({ type: "create", ...fields });
     else if (modal === "1 vs 1 duel")
       enter({ type: "create", mode: "duel", ...fields });
     else {
@@ -338,9 +397,11 @@ function App() {
     <Avatar index={league.players.findIndex((p) => p.id === id)} />
   );
   const ranked = standings(league);
-  const completed = league.games.filter((g) => g.result).length;
-  const done = completed > 0 && completed === league.games.length;
-  const champions = ranked.filter((p) => p.rank === 1);
+  const completed = league.games.filter((g) => g.result && !g.void).length;
+  const done = isDone(league);
+  const champions = league.champion
+    ? [who(league.champion)]
+    : ranked.filter((p) => p.rank === 1);
   const personal = isDemo
     ? ""
     : home + "#seat=" + league.code + "." + saved()[league.code]?.token;
@@ -354,6 +415,25 @@ function App() {
   }
   if (restoring) return <div className="loading">Opening your game…</div>;
   function table(short = false) {
+    if (league.playoffs || (league.groups && !short))
+      return <Bracket l={league} who={who} openGame={openGame} short={short} />;
+    if (league.groups && short)
+      return (
+        <section className="card">
+          <div className="row cardHead">
+            <h3>
+              <Trophy />
+              Group stage
+            </h3>
+            <button className="link" onClick={() => setPage("Standings")}>
+              All groups
+            </button>
+          </div>
+          <p className="foot">
+            {league.groups.length} groups · {league.spots} playoff seats
+          </p>
+        </section>
+      );
     if (duel)
       return (
         <section className="card ranks duelScore">
@@ -410,8 +490,7 @@ function App() {
             </button>
           ) : (
             <span className="muted">
-              {league.games.filter((g) => g.result).length} of{" "}
-              {league.games.length} played
+              {completed} of {league.games.length} played
             </span>
           )}
         </div>
@@ -424,14 +503,21 @@ function App() {
               <th>W</th>
               <th>D</th>
               <th>L</th>
+              {!short && league.format === "swiss" && (
+                <th title="Buchholz">BH</th>
+              )}
               <th>Pts</th>
             </tr>
           </thead>
           <tbody>
-            {ranked.slice(0, short ? 4 : 16).map((p, i) => (
+            {ranked.slice(0, short ? 4 : ranked.length).map((p, i) => (
               <tr key={p.id} className={p.id === me ? "mine" : ""}>
                 <td>
-                  {done && p.rank === 1 ? <Crown className="gold" /> : p.rank}
+                  {done && completed > 0 && p.rank === 1 ? (
+                    <Crown className="gold" />
+                  ) : (
+                    p.rank
+                  )}
                 </td>
                 <td>
                   <div className="line">
@@ -446,6 +532,7 @@ function App() {
                 <td>{p.w}</td>
                 <td>{p.d}</td>
                 <td>{p.l}</td>
+                {!short && league.format === "swiss" && <td>{p.buchholz}</td>}
                 <td>{p.points}</td>
               </tr>
             ))}
@@ -453,9 +540,13 @@ function App() {
         </table>
         {!short && (
           <p className="foot">
-            Win 3 pts · Draw 1 pt · Loss 0 pts. Ties go to the most wins, then
-            points in games between the tied players. If still tied, players
-            share the rank.
+            {league.scoring === "chess"
+              ? "Win 1 · Draw ½ · Loss 0."
+              : "Win 3 · Draw 1 · Loss 0."}{" "}
+            {league.format === "swiss" &&
+              "A bye earns a win’s points. The first tiebreak is Buchholz (BH), the sum of opponents’ points."}{" "}
+            Ties then go to the most wins, followed by points in games between
+            the tied players. If still tied, players share the rank.
           </p>
         )}
       </section>
@@ -479,7 +570,7 @@ function App() {
                     notify(
                       duel
                         ? "Waiting for your opponent to join."
-                        : "The host can start once all seats are filled.",
+                        : "Waiting for the host to start.",
                     );
                   else setPage(title);
                 }}
@@ -501,9 +592,12 @@ function App() {
             >
               <Swords />1 vs 1
             </button>
-            <button className="primary" onClick={() => show("Create league")}>
+            <button
+              className="primary"
+              onClick={() => show("Create tournament")}
+            >
               <Plus />
-              Create league
+              Tournament
             </button>
           </div>
         </div>
@@ -549,8 +643,8 @@ function App() {
             {game && page === "Play" && (
               <>
                 <CalendarDays />
-                {duel ? "Game" : "Round"} {game.round} of{" "}
-                {league.games.at(-1).round}
+                {duel || arena ? "Game" : "Round"} {game.round} of{" "}
+                {league.rounds || league.games.at(-1).round}
                 <i />
               </>
             )}
@@ -568,6 +662,16 @@ function App() {
             )}
           </div>
         </div>
+        {!isDemo && <EventInfo league={league} />}
+        {arena && !lobby && (
+          <Arena
+            l={league}
+            me={me}
+            request={request}
+            busy={busy || !online}
+            playing={!!ownOpen.length}
+          />
+        )}
         {!isDemo && !online && (
           <p>
             Reconnecting…{" "}
@@ -584,7 +688,12 @@ function App() {
             <h2>{duel ? "Duel history" : "Fixtures"}</h2>
             <p>
               {completed} of {league.games.length} played · Pick any match to
-              play or watch. {!duel && "Dates are suggestions."}
+              play or watch.{" "}
+              {!duel &&
+                !arena &&
+                (!league.format ||
+                  ["single", "return"].includes(league.format)) &&
+                "Dates are suggestions."}
             </p>
           </div>
         )}
@@ -650,7 +759,7 @@ function App() {
             </div>
           </section>
         )}
-        {done && !duel && (
+        {done && !duel && completed > 0 && (
           <section className="victory">
             <div className="line">
               <Trophy />
@@ -662,19 +771,34 @@ function App() {
               </div>
             </div>
             <b>
-              {ranked[0].points} pts · {completed} games played
+              {!league.champion && ranked[0].points + " pts · "}
+              {completed} games played
             </b>
-            <button className="outline" onClick={() => show("Create league")}>
+            <button
+              className="outline"
+              onClick={() => show("Create tournament")}
+            >
               <Plus />
               New season
             </button>
           </section>
         )}
+        {league.byes?.some(
+          (b) => b.round === league.games.at(-1)?.round && b.id === me,
+        ) &&
+          !done && (
+            <p className="message">
+              You have a bye this round and receive a win’s points.
+            </p>
+          )}
         {!lobby &&
           !isDemo &&
           page === "Play" &&
           suggested &&
-          (game.result || ![game.white, game.black].includes(me)) && (
+          (game.result ||
+            ![game.white, game.black].includes(me) ||
+            (game.id !== suggested.id &&
+              (suggested.ready || suggested.clock))) && (
             <div className="jump">
               <button className="primary" onClick={() => openGame(suggested)}>
                 <Swords />
@@ -716,37 +840,33 @@ function App() {
                   {league.players.length} of {league.capacity} joined
                 </span>
               </div>
-              {league.players.map((p, i) => (
-                <div className="line member" key={p.id}>
-                  {avatar(p.id)}
-                  {p.name}
-                  {p.id === me ? " (you)" : ""}
-                  {!i && <Crown />}
-                  <Check className="ready" />
-                </div>
-              ))}
-              {Array.from(
-                { length: league.capacity - league.players.length },
-                (_, i) => (
-                  <div className="line member vacant" key={i}>
-                    <UserPlus />
-                    Open seat
+              <div className="roster">
+                {league.players.map((p, i) => (
+                  <div className="line member" key={p.id}>
+                    {avatar(p.id)}
+                    {p.name}
+                    {p.id === me ? " (you)" : ""}
+                    {!i && <Crown />}
+                    <Check className="ready" />
                   </div>
-                ),
-              )}
+                ))}
+                {Array.from(
+                  { length: league.capacity - league.players.length },
+                  (_, i) => (
+                    <div className="line member vacant" key={i}>
+                      <UserPlus />
+                      Open seat
+                    </div>
+                  ),
+                )}
+              </div>
               {duel ? (
                 <p>
                   You play {league.hostColor}. White moves first. Colors swap
                   after each accepted rematch.
                 </p>
               ) : (
-                <p>
-                  {league.twice ? "Home and away" : "Single round-robin"} ·{" "}
-                  {league.capacity *
-                    (league.capacity - 1) *
-                    (league.twice ? 1 : 0.5)}{" "}
-                  games · Win 3, draw 1, loss 0
-                </p>
+                <p>{eventSummary(league)}</p>
               )}
               <div className="line buttons">
                 <button
@@ -760,14 +880,15 @@ function App() {
                 ) : host ? (
                   <button
                     className="primary"
-                    disabled={
-                      league.players.length !== league.capacity ||
-                      busy ||
-                      !online
-                    }
-                    onClick={() => show("Start league")}
+                    disabled={!canStart || busy || !online}
+                    onClick={() => {
+                      setExpected(league.players.length);
+                      show("Start league");
+                    }}
                   >
-                    Start league
+                    {early
+                      ? "Start with " + league.players.length
+                      : "Start league"}
                   </button>
                 ) : (
                   <span>Waiting for the host</span>
@@ -779,80 +900,59 @@ function App() {
               </button>
             </div>
           </section>
+        ) : page === "Play" && !game ? (
+          <section className="card lobbyBody">
+            <h2>{done ? "Arena finished" : "Arena open"}</h2>
+            <p>
+              {done
+                ? "There were no completed matches."
+                : "Click Find opponent to enter the queue. You can play again after every result."}
+            </p>
+          </section>
         ) : page === "Play" ? (
-          <Play
-            key={league.code + ":" + game.id}
-            {...{ league, game, me, avatar, who, isDemo, act, show }}
-            blocked={busy || (!isDemo && !online)}
-            standings={table(true)}
-            duel={duel}
-            next={() => setPage("Schedule")}
-          />
+          <>
+            <Play
+              key={league.code + ":" + game.id}
+              {...{ league, game, me, avatar, who, isDemo, act, show }}
+              blocked={busy || (!isDemo && !online)}
+              standings={table(true)}
+              duel={duel}
+              next={() => setPage("Schedule")}
+            />
+            {host &&
+              !duel &&
+              !arena &&
+              !game.clock &&
+              !game.moves.length &&
+              !game.result && (
+                <button
+                  className="link recovery"
+                  onClick={() => show("Record a forfeit")}
+                >
+                  Host · Record a no-show
+                </button>
+              )}
+          </>
         ) : page === "Standings" ? (
           table()
         ) : (
-          <div className="schedule">
-            {Array.from({ length: league.games.at(-1).round }, (_, i) => {
-              const games = league.games.filter((g) => g.round === i + 1);
-              const bye = league.players.find(
-                (p) => !games.some((g) => [g.white, g.black].includes(p.id)),
-              );
-              return (
-                <section className="card" key={i}>
-                  <div className="row cardHead">
-                    <h3>
-                      {duel ? "Game" : "Round"} {i + 1}
-                    </h3>
-                    <span className="muted">
-                      {duel
-                        ? games[0].reason || "In progress"
-                        : roundDate(league, i + 1)}
-                    </span>
-                  </div>
-                  {games.map((g) => (
-                    <button
-                      className={
-                        "fixture " +
-                        (!g.result &&
-                        g[g.moves.length % 2 ? "black" : "white"] === me
-                          ? "myturn"
-                          : "")
-                      }
-                      key={g.id}
-                      onClick={() => {
-                        setMatch(g.id);
-                        setPage("Play");
-                        window.scrollTo(0, 0);
-                      }}
-                    >
-                      <span>
-                        <i className="stone" />
-                        {who(g.white).name}
-                        {g.white === me ? " (you)" : ""}
-                      </span>
-                      <strong>
-                        {g.result || (g.moves.length ? "In play" : "vs")}
-                      </strong>
-                      <span>
-                        <i className="stone black" />
-                        {who(g.black).name}
-                        {g.black === me ? " (you)" : ""}
-                      </span>
-                      <ChevronRight />
-                    </button>
-                  ))}
-                  {bye && <p className="foot">Bye · {bye.name}</p>}
-                </section>
-              );
-            })}
-          </div>
+          <Fixtures
+            key={league.code}
+            l={league}
+            me={me}
+            who={who}
+            openGame={openGame}
+          />
         )}
         {isDemo && (
           <div className="demoFoot">
             Practice game · Play both sides here.{" "}
             {
-              <button className="link" onClick={() => show("Create league")}>
-                Create a league to play online
+              <button
+                className="link"
+                onClick={() => show("Create tournament")}
+              >
+                Start a tournament with friends
               </button>
             }
           </div>
@@ -865,7 +965,35 @@ function App() {
       )}
       {modal && (
         <Modal title={modal} close={close}>
-          {modal === "My seat" ? (
+          {modal === "Record a forfeit" ? (
+            <>
+              <p>
+                Choose the absent player. Their opponent receives a win. This is
+                final.
+              </p>
+              {["white", "black"].map((side) => (
+                <button
+                  key={side}
+                  className="switch"
+                  disabled={busy}
+                  onClick={() => {
+                    if (
+                      confirm(
+                        "Record a forfeit loss for " +
+                          who(game[side]).name +
+                          "?",
+                      )
+                    ) {
+                      act({ type: "forfeit", absent: side });
+                      close();
+                    }
+                  }}
+                >
+                  {who(game[side]).name} absent
+                </button>
+              ))}
+            </>
+          ) : modal === "My seat" ? (
             <>
               <h3>
                 {who(me)?.name} · {league.name}
@@ -969,7 +1097,7 @@ function App() {
                     ? "End this practice match with one point for each player?"
                     : duel
                       ? "Resign this duel? Your opponent wins this game."
-                      : "Resign this game and give your opponent three points? This cannot be undone."}
+                      : "Resign and give your opponent the win? This cannot be undone."}
               </p>
               <button
                 className="primary"
@@ -992,93 +1120,42 @@ function App() {
             <form onSubmit={form}>
               {modal === "Start league" ? (
                 <>
+                  {early && (
+                    <p className="summary">
+                      Lock the roster at {league.players.length} players? Any
+                      remaining seats will close.
+                    </p>
+                  )}
                   <p>
-                    Lock the roster and create{" "}
-                    {league.capacity *
-                      (league.capacity - 1) *
-                      (league.twice ? 1 : 0.5)}{" "}
-                    matches. Round dates are weekly suggestions. You can play at
-                    any time.
+                    {eventSummary(roster)}{" "}
+                    {arena
+                      ? "The arena timer starts immediately."
+                      : "The roster locks when you start."}
                   </p>
-                  <label>
-                    First round
-                    <input
-                      type="date"
-                      name="start"
-                      required
-                      defaultValue={weekend()}
-                    />
-                  </label>
+                  {expected !== league.players.length && (
+                    <p className="message">
+                      A player just joined. Reopen this dialog to confirm the
+                      new roster.
+                    </p>
+                  )}
+                  {arena ? (
+                    <input type="hidden" name="start" value={weekend()} />
+                  ) : (
+                    <label>
+                      Suggested start date
+                      <input
+                        type="date"
+                        name="start"
+                        required
+                        defaultValue={weekend()}
+                      />
+                    </label>
+                  )}
                 </>
               ) : (
                 <>
-                  <p>
-                    No account needed. Save your personal sign-in link under My
-                    seat to play on another device.
-                  </p>
-                  {modal === "1 vs 1 duel" ? (
-                    <>
-                      <p className="summary">
-                        Challenge one friend. Play immediately, then swap colors
-                        for a rematch.
-                      </p>
-                      <label>
-                        Your color
-                        <select name="color" defaultValue="random">
-                          <option value="random">Random</option>
-                          <option value="white">White · Move first</option>
-                          <option value="black">Black · Move second</option>
-                        </select>
-                      </label>
-                    </>
-                  ) : modal === "Create league" ? (
-                    <>
-                      <label>
-                        Players including you
-                        <select
-                          name="capacity"
-                          value={capacity}
-                          onChange={(e) => setCapacity(Number(e.target.value))}
-                        >
-                          {Array.from({ length: 15 }, (_, i) => (
-                            <option key={i} value={i + 2}>
-                              {i + 2} players
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>
-                        Season format
-                        <select
-                          name="format"
-                          value={twice ? "return" : "single"}
-                          onChange={(e) =>
-                            setTwice(e.target.value === "return")
-                          }
-                        >
-                          <option value="single">
-                            Play each opponent once
-                          </option>
-                          <option value="return">
-                            Home and away · Both colors
-                          </option>
-                        </select>
-                      </label>
-                      <p className="summary">
-                        {(capacity - 1 + (capacity % 2)) * (twice ? 2 : 1)}{" "}
-                        rounds · {capacity * (capacity - 1) * (twice ? 1 : 0.5)}{" "}
-                        matches · 3 / 1 / 0 pts
-                      </p>
-                      <label>
-                        League name
-                        <input
-                          name="league"
-                          required
-                          maxLength={38}
-                          placeholder="Sunday Knights"
-                        />
-                      </label>
-                    </>
+                  {modal === "1 vs 1 duel" || modal === "Create tournament" ? (
+                    <Setup duel={modal === "1 vs 1 duel"} />
                   ) : (
                     <label>
                       Invite link or code
@@ -1102,7 +1179,20 @@ function App() {
                   </label>
                 </>
               )}
-              <button className="primary" disabled={busy}>
+              {modal !== "Start league" && (
+                <p>
+                  Save your private link under My seat to return on another
+                  device.
+                </p>
+              )}
+              <button
+                className="primary"
+                disabled={
+                  busy ||
+                  (modal === "Start league" &&
+                    expected !== league.players.length)
+                }
+              >
                 {busy
                   ? "Connecting…"
                   : modal === "1 vs 1 duel"
