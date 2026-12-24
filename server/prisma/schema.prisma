@@ -1,0 +1,348 @@
+// Weekend Chess League — Prisma schema (PostgreSQL / Supabase)
+// The server also ships a drop-in in-memory repository implementing the
+// same data-access interface, used for local dev without Postgres and in tests.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum LeagueRole {
+  MEMBER
+  ADMIN
+}
+
+enum MemberStatus {
+  PENDING
+  ACTIVE
+  REMOVED
+  LEFT
+}
+
+enum SeasonStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum MatchStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  FORFEITED
+  CANCELLED
+}
+
+enum GameResult {
+  WHITE_WIN
+  BLACK_WIN
+  DRAW
+}
+
+enum EndReason {
+  CHECKMATE
+  STALEMATE
+  RESIGNATION
+  AGREED_DRAW
+  TIMEOUT
+  THREEFOLD
+  FIFTY_MOVE
+  INSUFFICIENT_MATERIAL
+  ABANDONMENT
+  ADMIN_FORFEIT
+}
+
+enum NotificationType {
+  LEAGUE_INVITE
+  SEASON_STARTED
+  MATCH_SCHEDULED
+  MATCH_STARTING
+  OPPONENT_ONLINE
+  DRAW_OFFER
+  MATCH_RESULT
+  RESCHEDULE_REQUEST
+  SEASON_COMPLETED
+}
+
+enum RescheduleStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// ─── Users & profiles ────────────────────────────────────────────────
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  username       String   @unique @db.VarChar(24)
+  passwordHash   String
+  role           Role     @default(USER)
+  avatarUrl      String?
+  isOnline       Boolean  @default(false)
+  lastSeenAt     DateTime @default(now())
+  resetTokenHash String?
+  resetTokenExp  DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  profile           Profile?
+  memberships       LeagueMember[]
+  leaguesAdministered League[] @relation("LeagueCreator")
+  whiteMatches      Match[]   @relation("WhitePlayer")
+  blackMatches      Match[]   @relation("BlackPlayer")
+  moves             Move[]
+  notifications     Notification[]
+  messages          Message[]
+  ratingHistory     RatingHistory[]
+  achievements      Achievement[]
+  rescheduleRequestsSent     RescheduleRequest[] @relation("Requester")
+  rescheduleRequestsReceived RescheduleRequest[] @relation("Responder")
+
+  @@index([username])
+  @@index([email])
+}
+
+model Profile {
+  id             String  @id @default(cuid())
+  userId         String  @unique
+  user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bio            String? @db.VarChar(280)
+  country        String?
+  rating         Int     @default(1200)
+  peakRating     Int     @default(1200)
+  totalGames     Int     @default(0)
+  wins           Int     @default(0)
+  losses         Int     @default(0)
+  draws          Int     @default(0)
+  winStreak      Int     @default(0)
+  bestWinStreak  Int     @default(0)
+  championships  Int     @default(0)
+
+  @@index([rating(sort: Desc)])
+}
+
+model RatingHistory {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating     Int
+  change     Int
+  matchId    String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Achievement {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code      String // FIRST_WIN, STREAK_5, CHAMPION, ...
+  label     String
+  earnedAt  DateTime @default(now())
+
+  @@unique([userId, code])
+  @@index([userId])
+}
+
+// ─── Leagues & membership ────────────────────────────────────────────
+
+model League {
+  id          String   @id @default(cuid())
+  name        String   @db.VarChar(60)
+  description String?  @db.VarChar(500)
+  logoUrl     String?
+  joinCode    String   @unique @db.VarChar(10)
+  maxPlayers  Int      @default(8)
+  createdBy   String
+  creator     User     @relation("LeagueCreator", fields: [createdBy], references: [id])
+  timezone    String   @default("UTC")
+  matchDays   String[] // ["SATURDAY","SUNDAY"]
+  matchHour   Int      @default(18) // hour in league timezone
+  matchMinute Int      @default(0)
+  timeControl String   @default("600+0") // "<initial>+<inc>" seconds; "0+0" = unlimited
+  format      String   @default("SINGLE") // SINGLE | DOUBLE round robin
+  isPrivate   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  members    LeagueMember[]
+  seasons    Season[]
+  matches    Match[]
+  invitations Invitation[]
+
+  @@index([joinCode])
+  @@index([createdBy])
+}
+
+model LeagueMember {
+  id        String       @id @default(cuid())
+  leagueId  String
+  league    League       @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      LeagueRole   @default(MEMBER)
+  status    MemberStatus @default(ACTIVE)
+  joinedAt  DateTime     @default(now())
+
+  @@unique([leagueId, userId])
+  @@index([userId])
+}
+
+model Invitation {
+  id        String        @id @default(cuid())
+  leagueId  String
+  league    League        @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  email     String
+  code      String        @unique @db.VarChar(10)
+  invitedBy String
+  acceptedAt DateTime?
+  expiresAt DateTime
+  createdAt DateTime      @default(now())
+
+  @@index([leagueId])
+  @@index([email])
+}
+
+// ─── Seasons, rounds, matches ────────────────────────────────────────
+
+model Season {
+  id        String       @id @default(cuid())
+  leagueId  String
+  league    League       @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  number    Int
+  status    SeasonStatus @default(DRAFT)
+  startDate DateTime
+  endDate   DateTime?
+  rounds    Round[]
+  matches   Match[]
+
+  @@unique([leagueId, number])
+  @@index([leagueId, status])
+}
+
+model Round {
+  id        String   @id @default(cuid())
+  seasonId  String
+  season    Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  number    Int
+  matchDate DateTime // the weekend date of this round
+  matches   Match[]
+
+  @@unique([seasonId, number])
+}
+
+model Match {
+  id          String       @id @default(cuid())
+  seasonId    String
+  season      Season       @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  leagueId    String
+  league      League       @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  roundId     String
+  round       Round        @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  roundNumber Int
+  whiteId     String
+  white       User         @relation("WhitePlayer", fields: [whiteId], references: [id])
+  blackId     String
+  black       User         @relation("BlackPlayer", fields: [blackId], references: [id])
+  status      MatchStatus  @default(SCHEDULED)
+  result      GameResult?
+  endReason   EndReason?
+  winnerId    String?
+  scheduledAt DateTime
+  startedAt   DateTime?
+  endedAt     DateTime?
+  timeControl String
+  finalFen    String?
+  pgn         String?      @db.Text
+  moveCount   Int          @default(0)
+  statsSettled Boolean     @default(false) // guards one-time rating/stat settlement
+
+  moves               Move[]
+  messages            Message[]
+  rescheduleRequests  RescheduleRequest[]
+
+  @@unique([seasonId, roundNumber, whiteId, blackId])
+  @@index([leagueId, status])
+  @@index([seasonId])
+  @@index([whiteId])
+  @@index([blackId])
+  @@index([scheduledAt])
+}
+
+model Move {
+  id            String   @id @default(cuid())
+  matchId       String
+  match         Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id])
+  plyNumber     Int
+  san           String
+  from          String
+  to            String
+  fen           String
+  whiteClockMs  Int // remaining clock for white after this move
+  blackClockMs  Int
+  elapsedMs     Int // time spent on this move
+  createdAt     DateTime @default(now())
+
+  @@unique([matchId, plyNumber])
+  @@index([matchId])
+}
+
+// ─── Rescheduling ────────────────────────────────────────────────────
+
+model RescheduleRequest {
+  id         String           @id @default(cuid())
+  matchId    String
+  match      Match            @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  requesterId String
+  requester  User             @relation("Requester", fields: [requesterId], references: [id])
+  responderId String
+  responder  User             @relation("Responder", fields: [responderId], references: [id])
+  proposedAt DateTime
+  reason     String?          @db.VarChar(280)
+  status     RescheduleStatus @default(PENDING)
+  createdAt  DateTime         @default(now())
+
+  @@index([matchId, status])
+}
+
+// ─── Notifications & chat ────────────────────────────────────────────
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  body      String           @db.VarChar(500)
+  link      String?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@index([userId, read, createdAt])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String   @db.VarChar(300)
+  createdAt DateTime @default(now())
+
+  @@index([matchId, createdAt])
+}

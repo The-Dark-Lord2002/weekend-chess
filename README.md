@@ -1,47 +1,81 @@
-# Weekend Chess
+# Weekend Chess League ♟
 
-[Play the demo](https://the-dark-lord2002.github.io/weekend-chess/) · Play both sides on one device. Your moves stay in this browser.
+[Play on GitHub Pages](https://the-dark-lord2002.github.io/weekend-chess/) · Same-device chess with local saves. The full league features below require the server. Build the static version from `client` with `npm ci` and `npm run build -- --mode pages --base ./`.
 
-Run a private weekend chess league for 2–16 friends. Players join by link, play from their own browsers, and see the standings update after every result.
+Create **private chess leagues with your friends** and compete every weekend. Real-time multiplayer chess, automatic round-robin scheduling, live standings with real tie-breaks, and a crowned champion at the end of each season.
 
-**[Build prompt](PROMPT.md)** · **[GitHub and deployment guide](docs/DEPLOY.md)** · **[How it works](docs/TECHNICAL.md)**
+![stack](https://img.shields.io/badge/React_18-Vite-61dafb) ![stack](https://img.shields.io/badge/Node_20-Express-339933) ![stack](https://img.shields.io/badge/Socket.IO-realtime-010101) ![stack](https://img.shields.io/badge/Prisma-PostgreSQL/Supabase-5a67d8)
 
-![Weekend Chess with the board, move history, and standings](docs/board.png)
+## Features
 
-## Try it locally
+- **Private leagues (2–16 players)** with unique join codes and invitation links
+- **Automatic weekend scheduling** — Berger-table round-robin, Friday/Saturday/Sunday match days, configurable time & timezone, balanced colours, byes for odd player counts
+- **Real-time multiplayer chess** (Socket.IO + chess.js) — server-authoritative moves and clocks, drag & drop + click-to-move, legal-move highlighting, castling, en passant, promotion, threefold repetition, fifty-move rule, insufficient material
+- **Time controls**: Bullet 1+0, Blitz 3+2 / 5+0, Rapid 10+0 / 15+10, Classical 30+0, custom, or unlimited
+- **Chess clocks enforced on the server** — flagging works even if a player disconnects
+- **Reconnection** — refresh the browser or restart the server; the game resumes from persisted moves and clocks
+- **Live standings**: points → head-to-head → wins → Sonneborn-Berger, gold/silver/bronze medals, recent form
+- **Ratings** (Elo), streaks, achievements, rating-history chart, championships
+- **Reschedule requests** (player-to-player with approval) and admin reschedule/forfeit
+- **Match replay, PGN download, spectator mode, in-game chat**
+- **In-app notifications** (invites, schedules, results, draw offers…) + optional SMTP email
+- **Light/dark mode**, fully responsive, purple & deep-navy design
+- **Security**: JWT auth, bcrypt hashing, zod input validation, rate limiting, strict CORS, role-based league admin rights, transactions against duplicate results
 
-Install [Node.js 24 LTS](https://nodejs.org/) and open a terminal in the folder containing `package.json`.
+## Quick start (no database needed)
 
-```sh
-npm ci
-npm test
-npm run build
-npm start
+The server ships with a drop-in **in-memory repository** — identical interface to the Prisma one — so you can run and test everything locally without Postgres. Data resets on server restart. Set `DATABASE_URL` to switch to PostgreSQL/Supabase with zero code changes.
+
+```bash
+# 1. install
+npm install            # root tooling
+npm run install:all    # server + client deps
+
+# 2. run (two terminals or one command)
+npm run dev            # server :4000 + client :5173
+
+# 3. seed the demo league (8 players, password chessclub123)
+npm --prefix server run db:seed
 ```
 
-Open **http://localhost:3000**. Keep the terminal running. The first screen is a sample league where you can play both sides. Use the circular arrow above move history to reset the demo game.
+Open **http://localhost:5173** and log in as `boss@demo.wcl` / `chessclub123` (league admin), or any demo player: `magnus@demo.wcl`, `queenh@demo.wcl`, `knight@demo.wcl`, `bishop@demo.wcl`, `rook@demo.wcl`, `pawn@demo.wcl`, `castle@demo.wcl`.
 
-For development, use `npm run dev` after installing dependencies. Open the Vite address printed in the terminal, normally http://localhost:5173. Stop the production server first because both commands use port 3000.
+> If your first seed run hits the auth rate limiter, restart the server with `RATE_LIMIT_AUTH_MAX=100` (dev only).
 
-## Play your first weekend
+## Run the tests
 
-1. Choose **Create league**, enter a league name and your display name. You take the first seat and become the host.
-2. Select **Invite**, copy the link, and send it privately. Use a public HTTPS deployment for remote friends. A localhost link works only on your own computer.
-3. Each friend opens the link in their usual browser, chooses a unique name, and selects **Join league**. For a test on one computer, open the link in a second browser profile.
-4. Check the lobby roster. Choose **Start league**, pick a Friday, Saturday, or Sunday, and confirm. This locks the seats and creates the full schedule.
-5. Open **Schedule** and choose a pairing. White moves first. Select a piece and a highlighted square, or drag with a mouse. Use the arrows to review moves and return to the latest position to continue.
-6. Open **Standings** to see scores. Use the league name dropdown to switch between leagues you've joined in this browser.
+```bash
+npm --prefix server test
+```
 
-## League rules
+18 tests: scheduler (round-robin correctness, byes, colour balance, double round-robin), standings & tie-breaks, Elo, PGN, plus two full **end-to-end multiplayer flows** that boot the real server and play live games through two Socket.IO clients — including illegal-move rejection, draw offers, resignation, reconnection and standings updates.
 
-- Every pair meets once. Six friends play five rounds of three matches each. Five friends play five rounds of two matches, with one bye each. A bye earns no points.
-- Round dates are weekly reminders on the schedule. All rounds are available immediately. Games have no clock, so a missed weekend can be caught up later.
-- A win earns 1 point, a draw ½, and a loss 0. Standings sort by points, wins, then display name. Alphabetical order is for display only. Agree on a playoff separately if needed.
-- Checkmate and resignation award the opponent of the losing player a win. Stalemate, insufficient material, threefold repetition and the fifty-move rule produce automatic draws. Players can also agree to a draw.
-- Members can watch other pairings. Only the assigned players can move, resign, or negotiate a draw. A completed game is final. Create a new league for a new season.
+## Production (Supabase + Prisma)
 
-## Before you share
+```bash
+cd server
+cp .env.example .env          # fill DATABASE_URL + JWT_SECRET
+npx prisma migrate deploy     # apply migrations
+npm run dev                   # or deploy to Render/Railway
+```
 
-Use one public website address throughout the season. Seats are tied to the browser profile and website address. Keep site data, avoid private tabs, and use the same device to return. There is no password reset or seat transfer in this version. Invite links let anyone with the link join while the lobby is open.
+Then start a season from the league page (admin → “Start Season”) — the schedule generates automatically.
 
-The React interface can be published on GitHub Pages. **Live play also needs a running Node.js server with persistent storage.** The easiest setup serves the whole website from that server. Both options are in the [deployment guide](docs/DEPLOY.md).
+## Repository layout
+
+```
+weekend-chess-league/
+├── client/          React 18 + Vite + Tailwind + react-chessboard
+├── server/          Express + Socket.IO + Prisma (or in-memory repo)
+│   ├── prisma/      schema, migrations, seed
+│   └── tests/       unit + E2E multiplayer tests
+├── shared/          constants shared by client & server
+├── docs/            DEPLOYMENT.md, API_DOCUMENTATION.md, DATABASE.md
+└── .github/         CI workflows
+```
+
+## Docs
+
+- [DEPLOYMENT.md](docs/DEPLOYMENT.md) — full step-by-step: GitHub → Supabase → Render/Railway → Vercel/GitHub Pages, HTTPS, custom domains, backups
+- [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) — every REST endpoint + socket event
+- [DATABASE.md](docs/DATABASE.md) — schema, relationships, indexes, transactions
