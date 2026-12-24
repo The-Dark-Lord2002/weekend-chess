@@ -32,7 +32,7 @@ test("demo history replays, including castling", () => {
   const { games } = demoLeague();
   for (const g of games)
     assert.equal(replay(g.moves).isCheckmate(), !!g.result);
-  assert.equal(replay(games[3].moves).get("g1").type, "k");
+  assert.equal(replay(games[2].moves).get("g1").type, "k");
 });
 function game() {
   return schedule([{ id: "A" }, { id: "B" }])[0];
@@ -106,8 +106,8 @@ test("draws, resignation, standings and finality", () => {
   assert.deepEqual(
     table.map((r) => [r.id, r.points]),
     [
-      ["B", 1.5],
-      ["A", 0.5],
+      ["B", 4],
+      ["A", 1],
     ],
   );
 });

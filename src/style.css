@@ -878,3 +878,350 @@ dialog .primary {
     height: 24px;
   }
 }
+
+:root {
+  font-size: 16px;
+  --sub: #676b80;
+}
+.loading {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  font-weight: 700;
+  color: var(--primary);
+}
+.lobby {
+  padding: 0;
+  overflow: hidden;
+}
+.lobbyTop {
+  background:
+    radial-gradient(ellipse at 115% 0%, #957dfd 0%, transparent 58%),
+    linear-gradient(115deg, #4933b7, #7156ea);
+  color: white;
+  padding: 28px;
+}
+.lobbyTop .lucide {
+  width: 23px;
+  height: 23px;
+}
+.lobbyTop p {
+  color: #f3f0ff;
+  max-width: 48ch;
+  font-size: 16px;
+}
+.joinCode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.joinCode code {
+  font: 700 19px Manrope;
+  letter-spacing: 1.6px;
+}
+.joinCode .primary {
+  background: white;
+  color: #5133cc;
+}
+.joinCode .lucide {
+  width: 17px;
+}
+.lobbyBody {
+  padding: 24px 28px;
+}
+.lobbyBody .row {
+  margin-bottom: 15px;
+}
+.ready {
+  margin-left: auto;
+  color: #19805e !important;
+}
+.member,
+.victory h2 {
+  overflow-wrap: anywhere;
+}
+.vacant {
+  color: var(--sub);
+  font-weight: 500;
+  gap: 16px;
+  padding: 17px 5px;
+}
+.vacant .lucide {
+  width: 24px;
+  color: var(--sub);
+}
+.recovery {
+  font-size: 14px;
+  margin-top: 24px;
+}
+.lobbyBody .buttons {
+  justify-content: space-between;
+}
+.link.seat {
+  margin: 0 10px 0 0;
+  font-size: 14px;
+}
+label select {
+  appearance: none;
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid #d9dae7;
+  border-radius: 10px;
+  padding: 11px 32px 11px 12px;
+  background: #f9f9fc
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%23674be3' stroke-width='2'/%3E%3C/svg%3E")
+    right 12px center/18px no-repeat;
+}
+.summary {
+  background: var(--soft);
+  color: #5532b6;
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-weight: 650;
+}
+.mine {
+  background: #f6f4ff;
+}
+.gold {
+  color: #c58612;
+}
+.jump {
+  margin-bottom: 12px;
+  text-align: right;
+}
+.victory {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: linear-gradient(110deg, #35258b, #694bdf);
+  color: white;
+  padding: 22px;
+  border-radius: 18px;
+  margin-bottom: 20px;
+  justify-content: space-between;
+}
+.victory .line > svg {
+  width: 44px;
+  height: 44px;
+  color: #ffde84;
+}
+.victory strong {
+  font-size: 14px;
+  color: #ffecb6;
+}
+.victory .outline {
+  color: var(--primary);
+}
+.myturn {
+  background: linear-gradient(90deg, #f3f0ff, white);
+  border-left: 3px solid var(--primary);
+}
+.myturn strong {
+  color: var(--primary);
+}
+.schedule .fixture span {
+  overflow-wrap: anywhere;
+}
+.muted,
+.tag,
+.turn {
+  flex-shrink: 0;
+}
+.dialogBody {
+  overflow-wrap: anywhere;
+}
+.dialogBody .switch {
+  margin-top: 10px;
+}
+.dialogBody input {
+  font-size: 16px;
+}
+td .line b,
+.player .line b,
+.leagueTitle,
+.title > .line {
+  min-width: 0;
+}
+.compact td:nth-child(2) {
+  font-size: 14px;
+}
+.fixture strong {
+  font-size: 14px;
+}
+.focusTip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  justify-content: center;
+  color: #524888;
+  font-size: 14px;
+  margin: 12px auto 0;
+}
+.focusTip button {
+  font-size: 14px;
+}
+@media (min-width: 861px) {
+  .title > .line:first-child {
+    flex: 1;
+  }
+  .title .meta {
+    flex-shrink: 0;
+  }
+  .title {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 860px) {
+  .title {
+    flex-wrap: wrap;
+  }
+  .link.seat {
+    font-size: 13px;
+    margin: 0 4px 0 0;
+  }
+  .lobbyTop,
+  .lobbyBody {
+    padding: 20px;
+  }
+  .joinCode code {
+    font-size: 16px;
+  }
+  .header .actions {
+    flex-wrap: wrap;
+  }
+  .focusTip {
+    flex-wrap: wrap;
+    gap: 4px;
+    text-align: center;
+  }
+}
+@media (max-width: 560px) {
+  .actions button {
+    padding: 0 7px;
+  }
+  .meta {
+    flex-wrap: wrap;
+  }
+  .joinCode .primary {
+    width: 100%;
+  }
+  .lobbyBody .buttons button {
+    flex-grow: 1;
+  }
+  .dialogBody {
+    padding: 20px;
+  }
+  .muted {
+    white-space: normal;
+  }
+  .brand {
+    font-size: 15px;
+  }
+  .victory {
+    padding: 16px;
+  }
+}
+.scheduleIntro h2 {
+  margin-top: 4px;
+}
+.scheduleIntro p {
+  margin: 6px 0 18px;
+  font-size: 15px;
+}
+.fixture {
+  grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr) 18px;
+}
+.actions .plain {
+  gap: 0;
+  white-space: pre;
+}
+.duelAction {
+  background: #f2efff;
+  color: #5a3fca;
+  border-color: #e3ddfe;
+  white-space: nowrap;
+}
+.duelScore td:first-child {
+  width: 64px;
+}
+.duelScore td:last-child {
+  color: var(--sub);
+  font-weight: 500;
+}
+.duelScore .foot {
+  font-size: 14px;
+}
+.rematch {
+  flex-wrap: wrap;
+}
+.victory .line {
+  min-width: 0;
+}
+.victory .line svg {
+  flex-shrink: 0;
+}
+@media (min-width: 861px) and (max-width: 1080px) {
+  header .wrap {
+    width: 96%;
+  }
+  nav {
+    gap: 13px;
+  }
+  .actions button {
+    padding: 0 10px;
+  }
+  .actions {
+    gap: 7px;
+  }
+  .actions .wideText,
+  .actions button .lucide {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .actions .wideText,
+  .actions button .lucide {
+    display: none;
+  }
+  .actions {
+    gap: 4px;
+  }
+  .actions button {
+    padding: 0 7px;
+    min-height: 36px;
+    font-size: 13px;
+  }
+  .duelEnd {
+    gap: 10px;
+  }
+  .duelEnd h2 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 400px) {
+  .brand {
+    font-size: 14px;
+  }
+  .brand img {
+    width: 25px;
+  }
+  .actions button {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+}
+@media (max-width: 350px) {
+  .actions {
+    gap: 1px;
+  }
+  .actions button {
+    padding: 0 4px;
+  }
+}

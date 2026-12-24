@@ -45,6 +45,7 @@ export function Play({
   show,
   blocked,
   standings,
+  duel,
   next,
 }) {
   const [flip, setFlip] = useState(g.black === me),
@@ -308,7 +309,7 @@ export function Play({
                   {g.result} · {g.reason}
                 </b>
                 <button className="link" onClick={next}>
-                  Schedule <ChevronRight />
+                  {duel ? "History" : "Schedule"} <ChevronRight />
                 </button>
               </div>
             ) : !mine ? (
