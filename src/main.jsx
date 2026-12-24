@@ -38,11 +38,12 @@ const get = (key) => JSON.parse(localStorage.getItem(prefix + key) || "null");
 const put = (key, val) =>
   localStorage.setItem(prefix + key, JSON.stringify(val));
 const saved = () => get("seats") || {};
-const inviteCode = new URLSearchParams(location.hash.slice(1))
+const demoOnly = import.meta.env.VITE_DEMO_ONLY === "true";
+const inviteCode = !demoOnly && new URLSearchParams(location.hash.slice(1))
   .get("join")
   ?.trim()
   .toUpperCase();
-const initialCode = inviteCode || get("active");
+const initialCode = !demoOnly && (inviteCode || get("active"));
 const demo = () => get("demo") || demoLeague();
 const socket = io(import.meta.env.VITE_SERVER_URL || location.origin, {
   autoConnect: false,
@@ -338,15 +339,17 @@ function App() {
               </button>
             ))}
           </nav>
-          <div className="line actions">
-            <button className="plain" onClick={() => show("Join league")}>
-              Join league
-            </button>
-            <button className="primary" onClick={() => show("Create league")}>
-              <Plus />
-              Create league
-            </button>
-          </div>
+          {!demoOnly && (
+            <div className="line actions">
+              <button className="plain" onClick={() => show("Join league")}>
+                Join league
+              </button>
+              <button className="primary" onClick={() => show("Create league")}>
+                <Plus />
+                Create league
+              </button>
+            </div>
+          )}
         </div>
       </header>
       <main className="wrap">
@@ -487,9 +490,11 @@ function App() {
         {isDemo && (
           <div className="demoFoot">
             Demo league · Play both sides on this device.{" "}
-            <button className="link" onClick={() => show("Create league")}>
-              Create a league to play online
-            </button>
+            {!demoOnly && (
+              <button className="link" onClick={() => show("Create league")}>
+                Create a league to play online
+              </button>
+            )}
           </div>
         )}
       </main>

@@ -1,5 +1,7 @@
 # Weekend Chess
 
+[Play the demo](https://the-dark-lord2002.github.io/weekend-chess/) · Play both sides on one device. Your moves stay in this browser.
+
 Run a private weekend chess league for 2–16 friends. Players join by link, play from their own browsers, and see the standings update after every result.
 
 **[Build prompt](PROMPT.md)** · **[GitHub and deployment guide](docs/DEPLOY.md)** · **[How it works](docs/TECHNICAL.md)**

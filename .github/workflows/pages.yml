@@ -15,7 +15,6 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ vars.VITE_SERVER_URL != '' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -30,6 +29,7 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
+          VITE_DEMO_ONLY: ${{ vars.VITE_SERVER_URL == '' }}
           VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

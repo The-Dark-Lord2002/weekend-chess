@@ -55,7 +55,7 @@ Attach the persistent disk to the web service. **Setting DB_PATH alone does not 
 
 Deploy and wait for a healthy service. Open `https://your-service.onrender.com/health` using the assigned domain. Expect `{"ok":true}`. Open the site root and confirm the demo board appears.
 
-**For setup A, you're ready to test.** Go to step 4. The included Pages workflow skips deployment while the GitHub variable `VITE_SERVER_URL` is absent.
+**For setup A, you're ready to test.** Go to step 4. If Pages is enabled without `VITE_SERVER_URL`, it publishes a demo for two players on one device.
 
 ## 3. Optional GitHub Pages frontend
 
@@ -85,7 +85,7 @@ Use two normal browser profiles or two devices. Keep the second device on a diff
 | Symptom | Check |
 | --- | --- |
 | Board works, but Create league fails | Visit the backend /health URL. Verify WebSockets are allowed and the server is awake. Retry after a cold start. |
-| Pages deployment skipped | Check the repository variable name and rerun the workflow on main. |
+| Pages shows only the demo | Check the repository variable name and rerun the workflow on main. |
 | Blank page or missing files | Confirm you deployed the built dist folder using the workflow and opened the correct repository URL. |
 | Connection blocked | Verify HTTPS on both hosts. CLIENT_ORIGIN must match the browser origin exactly, without a path. Rebuild Pages after changing VITE_SERVER_URL. |
 | A friend sees a locked league | Joining closes after Start league. Existing players return using their original browser. A new roster requires a new league. |
