@@ -4,7 +4,8 @@ import { generateKey, remember, saved, send } from "./online.js";
 import {
   CalendarDays,
   ChevronDown,
-  ChevronRight,
+  History,
+  House,
   Copy,
   Crown,
   ChartNoAxesColumn,
@@ -15,7 +16,7 @@ import {
   Trophy,
   KeyRound,
   Check,
-  Link2,
+  Hourglass,
   UserPlus,
 } from "lucide-react";
 import { Avatar } from "./art";
@@ -31,7 +32,9 @@ import {
   calibrate,
 } from "./Tournament";
 import { isDone, swissMax } from "./competition";
+import { Brand, Landing, GameChoices, MyGames } from "./Landing";
 import "./style.css";
+import "./home.css";
 
 const prefix = "wc2:";
 const get = (key) => JSON.parse(localStorage.getItem(prefix + key) || "null");
@@ -40,10 +43,17 @@ const put = (key, val) =>
 const hash = new URLSearchParams(location.hash.slice(1));
 const inviteCode = (hash.get("duel") || hash.get("join"))?.trim().toUpperCase();
 const recovery = hash.get("seat")?.split(".");
-const initialCode = recovery?.[0] || inviteCode || get("active");
+// Keep the room URL free of invite codes and private keys. Each tab can
+// resume its own board on refresh, but a fresh visit starts at home.
+const roomKey = prefix + "room";
+const initialCode =
+  recovery?.[0] ||
+  inviteCode ||
+  (hash.has("room") && sessionStorage.getItem(roomKey));
 const demo = () => get("demo") || demoLeague();
 const home = location.origin + location.pathname;
-if (recovery) history.replaceState(null, "", location.pathname);
+if (recovery || inviteCode || (hash.has("room") && !saved()[initialCode]))
+  history.replaceState(null, "", location.pathname);
 const nav = [
   ["Play", Swords],
   ["Standings", ChartNoAxesColumn],
@@ -62,6 +72,7 @@ function Modal({ title, close, children }) {
           ? "setupDialog"
           : ""
       }
+      aria-label={title}
       ref={ref}
       onCancel={close}
       onClick={(e) => {
@@ -82,6 +93,9 @@ function Modal({ title, close, children }) {
 }
 
 function App() {
+  const [landing, setLanding] = useState(
+    !hash.has("practice") || !!inviteCode || !!recovery,
+  );
   const [league, setLeague] = useState(demo),
     [me, setMe] = useState(null);
   const [page, setPage] = useState("Play"),
@@ -137,7 +151,6 @@ function App() {
   function close() {
     credentials.current = null;
     show("");
-    if (location.hash) history.replaceState(null, "", location.pathname);
   }
   const rev = useRef(0);
   const credentials = useRef(null);
@@ -197,7 +210,7 @@ function App() {
     const res = await request({ ...data, token });
     if (!res) {
       setRestoring(false);
-      if (data.type === "resume" && !active.current)
+      if (data.type === "resume" && !active.current && !modal)
         setReturnError(
           "Could not restore this seat. Retry or open your personal sign-in link.",
         );
@@ -210,7 +223,7 @@ function App() {
       name: l.name,
       player: l.players.find((p) => p.id === res.player).name,
     });
-    put("active", l.code);
+    sessionStorage.setItem(roomKey, l.code);
     active.current = l.code;
     rev.current = 0;
     receive(res);
@@ -219,21 +232,31 @@ function App() {
     setMatch(null);
     setPage(!l.duel && isDone(l) ? "Standings" : "Play");
     close();
-    history.replaceState(null, "", location.pathname);
+    setLanding(false);
+    history.replaceState(null, "", location.pathname + "#room");
+    window.scrollTo(0, 0);
+  }
+  function leaveRoom(practice = false) {
+    if (pending.current) return;
+    active.current = null;
+    sessionStorage.removeItem(roomKey);
+    setMe(null);
+    setLeague(demo());
+    setLanding(!practice);
+    setPage("Play");
+    setMatch(null);
+    setReturnError("");
+    setRestoring(false);
+    close();
+    history.replaceState(
+      null,
+      "",
+      location.pathname + (practice ? "#practice" : ""),
+    );
+    window.scrollTo(0, 0);
   }
   function resume(code) {
-    if (code === "demo") {
-      active.current = null;
-      credentials.current = null;
-      put("active", null);
-      setMe(null);
-      setLeague(demo());
-      setPage("Play");
-      setMatch(null);
-      setReturnError("");
-      setRestoring(false);
-      close();
-    } else if (saved()[code])
+    if (saved()[code])
       enter({ type: "resume", code, token: saved()[code].token });
   }
   function initial() {
@@ -354,9 +377,13 @@ function App() {
     }
   }
   const early = league.players.length < league.capacity;
-  const canStart =
-    league.players.length >=
-    (league.format === "groups" ? 8 : league.format === "swiss" ? 4 : 2);
+  const canInvite = lobby && host && early;
+  useEffect(() => {
+    if (!canInvite) setModal((m) => (m === "Invite players" ? "" : m));
+  }, [canInvite]);
+  const minimumPlayers =
+    league.format === "groups" ? 8 : league.format === "swiss" ? 4 : 2;
+  const canStart = league.players.length >= minimumPlayers;
   const roster = early
     ? {
         ...league,
@@ -554,418 +581,434 @@ function App() {
   }
   return (
     <>
-      <header>
-        <div className="wrap row">
-          <div className="brand">
-            <img src="./rook.svg" alt="" />
-            Weekend Chess
-          </div>
-          <nav>
-            {nav.map(([title, Icon]) => (
-              <button
-                key={title}
-                className={page === title ? "active" : ""}
-                onClick={() => {
-                  if (lobby)
-                    notify(
-                      duel
-                        ? "Waiting for your opponent to join."
-                        : "Waiting for the host to start.",
-                    );
-                  else setPage(title);
-                }}
-              >
-                <Icon />
-                {duel
-                  ? { Standings: "Score", Schedule: "History" }[title] || title
-                  : title}
-              </button>
-            ))}
-          </nav>
-          <div className="line actions">
-            <button className="plain" onClick={() => show("Join game")}>
-              Join<span className="wideText"> game</span>
-            </button>
-            <button
-              className="outline duelAction"
-              onClick={() => show("1 vs 1 duel")}
-            >
-              <Swords />1 vs 1
-            </button>
-            <button
-              className="primary"
-              onClick={() => show("Create tournament")}
-            >
-              <Plus />
-              Tournament
-            </button>
-          </div>
-        </div>
-      </header>
-      <main className="wrap">
-        {returnError && (
-          <p className="message">
-            {returnError}{" "}
-            <button className="link" onClick={initial}>
-              Retry
-            </button>{" "}
-            ·{" "}
-            <button className="link" onClick={() => resume("demo")}>
-              Close
-            </button>
-          </p>
-        )}
-        <div className="title row">
-          <div className="line">
-            <button
-              className="leagueTitle"
-              title="My games"
-              onClick={() => show("My games")}
-            >
-              <h1>{league.name}</h1>
-              <ChevronDown />
-            </button>
-            {isDemo ? (
-              <span className="tag">Practice</span>
-            ) : (
-              <span className={"tag " + (online ? "live" : "")}>
-                {online ? "Online" : "Offline"}
-              </span>
-            )}
-          </div>
-          <div className="line meta">
-            {!isDemo && (
-              <button className="link seat" onClick={() => show("My seat")}>
-                <KeyRound />
-                My seat
-              </button>
-            )}
-            {game && page === "Play" && (
-              <>
-                <CalendarDays />
-                {duel || arena ? "Game" : "Round"} {game.round} of{" "}
-                {league.rounds || league.games.at(-1).round}
-                <i />
-              </>
-            )}
-            <Users />
-            {league.players.length}
-            {lobby ? "/" + league.capacity : ""} players
-            {!isDemo && lobby && (
-              <button
-                className="primary"
-                onClick={() => show("Invite players")}
-              >
-                <UserPlus />
-                Invite
-              </button>
-            )}
-          </div>
-        </div>
-        {!isDemo && <EventInfo league={league} />}
-        {arena && !lobby && (
-          <Arena
-            l={league}
-            me={me}
-            request={request}
-            busy={busy || !online}
-            playing={!!ownOpen.length}
-          />
-        )}
-        {!isDemo && !online && (
-          <p>
-            Reconnecting…{" "}
-            <button
-              className="link"
-              onClick={() => request({ type: "resume", code: league.code })}
-            >
-              Retry
-            </button>
-          </p>
-        )}
-        {!isDemo && !lobby && page === "Schedule" && (
-          <div className="scheduleIntro">
-            <h2>{duel ? "Duel history" : "Fixtures"}</h2>
-            <p>
-              {completed} of {league.games.length} played · Pick any match to
-              play or watch.{" "}
-              {!duel &&
-                !arena &&
-                (!league.format ||
-                  ["single", "return"].includes(league.format)) &&
-                "Dates are suggestions."}
-            </p>
-          </div>
-        )}
-        {duel && done && (
-          <section className="victory duelEnd">
-            <div className="line">
-              <Swords />
-              <div>
-                <strong>
-                  Game {league.games.length} · {league.games.at(-1).reason}
-                </strong>
-                <h2>
-                  {league.games.at(-1).result === "½–½"
-                    ? "Draw"
-                    : who(
-                        league.games.at(-1)[
-                          league.games.at(-1).result === "1–0"
-                            ? "white"
-                            : "black"
-                        ],
-                      ).name + " wins"}
-                </h2>
-              </div>
-            </div>
-            <div className="line rematch">
-              {!league.rematch ? (
-                <button
-                  className="outline"
-                  disabled={busy || !online}
-                  onClick={() => rematch("rematch")}
-                >
-                  Request rematch
+      {landing ? (
+        <Landing show={show}>
+          {returnError && (
+            <div role="alert" className="homeWrap">
+              <p className="message">
+                {returnError}{" "}
+                {initialCode && (
+                  <button className="link" onClick={initial}>
+                    Retry
+                  </button>
+                )}{" "}
+                <button className="link" onClick={() => setReturnError("")}>
+                  Close
                 </button>
-              ) : league.rematch === me ? (
-                <>
-                  Rematch requested
-                  <button
-                    className="outline"
-                    disabled={busy}
-                    onClick={() => rematch("cancelRematch")}
-                  >
-                    Cancel
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    className="outline"
-                    disabled={busy}
-                    onClick={() => rematch("acceptRematch")}
-                  >
-                    Accept rematch
-                  </button>
-                  <button
-                    className="outline"
-                    disabled={busy}
-                    onClick={() => rematch("declineRematch")}
-                  >
-                    Decline
-                  </button>
-                </>
-              )}
-            </div>
-          </section>
-        )}
-        {done && !duel && completed > 0 && (
-          <section className="victory">
-            <div className="line">
-              <Trophy />
-              <div>
-                <strong>
-                  {champions.length > 1 ? "Joint champions" : "League champion"}
-                </strong>
-                <h2>{champions.map((p) => p.name).join(" & ")}</h2>
-              </div>
-            </div>
-            <b>
-              {!league.champion && ranked[0].points + " pts · "}
-              {completed} games played
-            </b>
-            <button
-              className="outline"
-              onClick={() => show("Create tournament")}
-            >
-              <Plus />
-              New season
-            </button>
-          </section>
-        )}
-        {league.byes?.some(
-          (b) => b.round === league.games.at(-1)?.round && b.id === me,
-        ) &&
-          !done && (
-            <p className="message">
-              You have a bye this round and receive a win’s points.
-            </p>
-          )}
-        {!lobby &&
-          !isDemo &&
-          page === "Play" &&
-          suggested &&
-          (game.result ||
-            ![game.white, game.black].includes(me) ||
-            (game.id !== suggested.id &&
-              (suggested.ready || suggested.clock))) && (
-            <div className="jump">
-              <button className="primary" onClick={() => openGame(suggested)}>
-                <Swords />
-                Play against{" "}
-                {
-                  who(
-                    suggested.white === me ? suggested.black : suggested.white,
-                  ).name
-                }
-              </button>
-            </div>
-          )}
-        {lobby ? (
-          <section className="card lobby">
-            <div className="lobbyTop">
-              <div className="line">
-                <Users />
-                <h2>{duel ? "Invite your opponent" : "League lobby"}</h2>
-              </div>
-              <p>
-                {duel
-                  ? "Send the link to one friend. Your game starts as soon as they join."
-                  : league.players.length === league.capacity
-                    ? "Everyone is here. The host can start the season."
-                    : "Share this invite with your friends. Each player joins from their own device."}
               </p>
-              <div className="joinCode">
-                <code>{league.code}</code>
-                <button className="primary" onClick={() => copy(link)}>
-                  <Copy />
-                  Copy invite link
+            </div>
+          )}
+        </Landing>
+      ) : (
+        <>
+          <header className={lobby ? "waitingHeader" : ""}>
+            <div className="wrap row">
+              <button
+                className="brand"
+                aria-label="Weekend Chess home"
+                disabled={busy}
+                onClick={() => leaveRoom()}
+              >
+                <Brand />
+              </button>
+              {!lobby && (
+                <nav aria-label="Game">
+                  {nav.map(([title, Icon]) => (
+                    <button
+                      key={title}
+                      className={page === title ? "active" : ""}
+                      onClick={() => setPage(title)}
+                    >
+                      <Icon />
+                      {duel
+                        ? { Standings: "Score", Schedule: "History" }[title] ||
+                          title
+                        : title}
+                    </button>
+                  ))}
+                </nav>
+              )}
+              <div className="roomLinks line">
+                <button
+                  className="plain"
+                  aria-label="Home"
+                  onClick={() => leaveRoom()}
+                  disabled={busy}
+                >
+                  <House />
+                  <span>Home</span>
+                </button>
+                <button className="outline" onClick={() => show("My games")}>
+                  <History />
+                  My games
                 </button>
               </div>
             </div>
-            <div className="lobbyBody">
-              <div className="row">
-                <h3>Players</h3>
-                <span className="muted">
-                  {league.players.length} of {league.capacity} joined
-                </span>
-              </div>
-              <div className="roster">
-                {league.players.map((p, i) => (
-                  <div className="line member" key={p.id}>
-                    {avatar(p.id)}
-                    {p.name}
-                    {p.id === me ? " (you)" : ""}
-                    {!i && <Crown />}
-                    <Check className="ready" />
-                  </div>
-                ))}
-                {Array.from(
-                  { length: league.capacity - league.players.length },
-                  (_, i) => (
-                    <div className="line member vacant" key={i}>
-                      <UserPlus />
-                      Open seat
-                    </div>
-                  ),
+          </header>
+          <main className={"wrap" + (lobby ? " waiting" : "")}>
+            <div className="title row">
+              <div className="line">
+                <button
+                  className="leagueTitle"
+                  title="My games"
+                  onClick={() => show("My games")}
+                >
+                  <h1>{league.name}</h1>
+                  <ChevronDown />
+                </button>
+                {isDemo ? (
+                  <span className="tag">Practice</span>
+                ) : (
+                  <span className={"tag " + (online ? "live" : "")}>
+                    {online ? "Online" : "Offline"}
+                  </span>
                 )}
               </div>
-              {duel ? (
+              <div className="line meta">
+                {!isDemo && (
+                  <button className="link seat" onClick={() => show("My seat")}>
+                    <KeyRound />
+                    My seat
+                  </button>
+                )}
+                {game && page === "Play" && (
+                  <>
+                    <CalendarDays />
+                    {duel || arena ? "Game" : "Round"} {game.round} of{" "}
+                    {league.rounds || league.games.at(-1).round}
+                    <i />
+                  </>
+                )}
+                <Users />
+                {league.players.length}
+                {lobby ? "/" + league.capacity : ""} players
+              </div>
+            </div>
+            {!isDemo && <EventInfo league={league} />}
+            {arena && !lobby && (
+              <Arena
+                l={league}
+                me={me}
+                request={request}
+                busy={busy || !online}
+                playing={!!ownOpen.length}
+              />
+            )}
+            {!isDemo && !online && (
+              <p>
+                Reconnecting…{" "}
+                <button
+                  className="link"
+                  onClick={() => request({ type: "resume", code: league.code })}
+                >
+                  Retry
+                </button>
+              </p>
+            )}
+            {!isDemo && !lobby && page === "Schedule" && (
+              <div className="scheduleIntro">
+                <h2>{duel ? "Duel history" : "Fixtures"}</h2>
                 <p>
-                  You play {league.hostColor}. White moves first. Colors swap
-                  after each accepted rematch.
+                  {completed} of {league.games.length} played · Pick any match
+                  to play or watch.{" "}
+                  {!duel &&
+                    !arena &&
+                    (!league.format ||
+                      ["single", "return"].includes(league.format)) &&
+                    "Dates are suggestions."}
                 </p>
-              ) : (
-                <p>{eventSummary(league)}</p>
-              )}
-              <div className="line buttons">
+              </div>
+            )}
+            {duel && done && (
+              <section className="victory duelEnd">
+                <div className="line">
+                  <Swords />
+                  <div>
+                    <strong>
+                      Game {league.games.length} · {league.games.at(-1).reason}
+                    </strong>
+                    <h2>
+                      {league.games.at(-1).result === "½–½"
+                        ? "Draw"
+                        : who(
+                            league.games.at(-1)[
+                              league.games.at(-1).result === "1–0"
+                                ? "white"
+                                : "black"
+                            ],
+                          ).name + " wins"}
+                    </h2>
+                  </div>
+                </div>
+                <div className="line rematch">
+                  {!league.rematch ? (
+                    <button
+                      className="outline"
+                      disabled={busy || !online}
+                      onClick={() => rematch("rematch")}
+                    >
+                      Request rematch
+                    </button>
+                  ) : league.rematch === me ? (
+                    <>
+                      Rematch requested
+                      <button
+                        className="outline"
+                        disabled={busy}
+                        onClick={() => rematch("cancelRematch")}
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        className="outline"
+                        disabled={busy}
+                        onClick={() => rematch("acceptRematch")}
+                      >
+                        Accept rematch
+                      </button>
+                      <button
+                        className="outline"
+                        disabled={busy}
+                        onClick={() => rematch("declineRematch")}
+                      >
+                        Decline
+                      </button>
+                    </>
+                  )}
+                </div>
+              </section>
+            )}
+            {done && !duel && completed > 0 && (
+              <section className="victory">
+                <div className="line">
+                  <Trophy />
+                  <div>
+                    <strong>
+                      {champions.length > 1
+                        ? "Joint champions"
+                        : "League champion"}
+                    </strong>
+                    <h2>{champions.map((p) => p.name).join(" & ")}</h2>
+                  </div>
+                </div>
+                <b>
+                  {!league.champion && ranked[0].points + " pts · "}
+                  {completed} games played
+                </b>
                 <button
                   className="outline"
-                  onClick={() => show("Invite players")}
+                  onClick={() => show("Create tournament")}
                 >
-                  <Link2 /> Share invite
+                  <Plus />
+                  New season
                 </button>
-                {duel ? (
-                  <span>Waiting for opponent</span>
-                ) : host ? (
+              </section>
+            )}
+            {league.byes?.some(
+              (b) => b.round === league.games.at(-1)?.round && b.id === me,
+            ) &&
+              !done && (
+                <p className="message">
+                  You have a bye this round and receive a win’s points.
+                </p>
+              )}
+            {!lobby &&
+              !isDemo &&
+              page === "Play" &&
+              suggested &&
+              (game.result ||
+                ![game.white, game.black].includes(me) ||
+                (game.id !== suggested.id &&
+                  (suggested.ready || suggested.clock))) && (
+                <div className="jump">
                   <button
                     className="primary"
-                    disabled={!canStart || busy || !online}
-                    onClick={() => {
-                      setExpected(league.players.length);
-                      show("Start league");
-                    }}
+                    onClick={() => openGame(suggested)}
                   >
-                    {early
-                      ? "Start with " + league.players.length
-                      : "Start league"}
+                    <Swords />
+                    Play against{" "}
+                    {
+                      who(
+                        suggested.white === me
+                          ? suggested.black
+                          : suggested.white,
+                      ).name
+                    }
                   </button>
-                ) : (
-                  <span>Waiting for the host</span>
-                )}
-              </div>
-              <button className="link recovery" onClick={() => show("My seat")}>
-                <KeyRound />
-                Save my private sign-in link
-              </button>
-            </div>
-          </section>
-        ) : page === "Play" && !game ? (
-          <section className="card lobbyBody">
-            <h2>{done ? "Arena finished" : "Arena open"}</h2>
-            <p>
-              {done
-                ? "There were no completed matches."
-                : "Click Find opponent to enter the queue. You can play again after every result."}
-            </p>
-          </section>
-        ) : page === "Play" ? (
-          <>
-            <Play
-              key={league.code + ":" + game.id}
-              {...{ league, game, me, avatar, who, isDemo, act, show }}
-              blocked={busy || (!isDemo && !online)}
-              standings={table(true)}
-              duel={duel}
-              next={() => setPage("Schedule")}
-            />
-            {host &&
-              !duel &&
-              !arena &&
-              !game.clock &&
-              !game.moves.length &&
-              !game.result && (
-                <button
-                  className="link recovery"
-                  onClick={() => show("Record a forfeit")}
-                >
-                  Host · Record a no-show
-                </button>
+                </div>
               )}
-          </>
-        ) : page === "Standings" ? (
-          table()
-        ) : (
-          <Fixtures
-            key={league.code}
-            l={league}
-            me={me}
-            who={who}
-            openGame={openGame}
-          />
-        )}
-        {isDemo && (
-          <div className="demoFoot">
-            Practice game · Play both sides here.{" "}
-            {
-              <button
-                className="link"
-                onClick={() => show("Create tournament")}
-              >
-                Start a tournament with friends
-              </button>
-            }
-          </div>
-        )}
-      </main>
+            {lobby ? (
+              <section className="card lobby">
+                <div className="lobbyTop">
+                  <div className="line">
+                    {canInvite ? <UserPlus /> : <Hourglass />}
+                    <h2 aria-live="polite">
+                      {duel
+                        ? "Waiting for your opponent"
+                        : !host
+                          ? "Waiting for the host"
+                          : early
+                            ? "Waiting for players"
+                            : "Everyone’s here"}
+                    </h2>
+                  </div>
+                  <p>
+                    {duel
+                      ? "Send the invite to a friend. The board opens here when they join."
+                      : !host
+                        ? "You’re in. The tournament will open here when the host starts it."
+                        : early
+                          ? "Share this link with your group. Anyone with the link can take an open seat."
+                          : "All seats are filled. Start the tournament when you’re ready."}
+                  </p>
+                  {canInvite && (
+                    <div className="joinCode">
+                      <div>
+                        <small>Invite code</small>
+                        <code>{league.code}</code>
+                      </div>
+                      <button className="primary" onClick={() => copy(link)}>
+                        <Copy />
+                        Copy invite link
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <div className="lobbyBody">
+                  <div className="row">
+                    <h3>Players</h3>
+                    <span className="muted">
+                      {league.players.length} of {league.capacity} joined
+                    </span>
+                  </div>
+                  <div className="roster">
+                    {league.players.map((p, i) => (
+                      <div className="line member" key={p.id}>
+                        {avatar(p.id)}
+                        {p.name}
+                        {p.id === me ? " (you)" : ""}
+                        {!i && <Crown />}
+                        <Check className="ready" />
+                      </div>
+                    ))}
+                    {Array.from(
+                      { length: league.capacity - league.players.length },
+                      (_, i) => (
+                        <div className="line member vacant" key={i}>
+                          <UserPlus />
+                          Open seat
+                        </div>
+                      ),
+                    )}
+                  </div>
+                  {duel ? (
+                    <p>
+                      You play {league.hostColor}. White moves first. Colors
+                      swap after each accepted rematch.
+                    </p>
+                  ) : (
+                    <p>{eventSummary(league)}</p>
+                  )}
+                  {host && !duel && (
+                    <div className="line buttons">
+                      <button
+                        className="primary"
+                        disabled={!canStart || busy || !online}
+                        onClick={() => {
+                          setExpected(league.players.length);
+                          show("Start league");
+                        }}
+                      >
+                        {!canStart
+                          ? "Need " + minimumPlayers + " players to start"
+                          : early
+                            ? "Start with " + league.players.length
+                            : "Start league"}
+                      </button>
+                    </div>
+                  )}
+                  <button
+                    className="link recovery"
+                    onClick={() => show("My seat")}
+                  >
+                    <KeyRound />
+                    Save my private sign-in link
+                  </button>
+                </div>
+              </section>
+            ) : page === "Play" && !game ? (
+              <section className="card lobbyBody">
+                <h2>{done ? "Arena finished" : "Arena open"}</h2>
+                <p>
+                  {done
+                    ? "There were no completed matches."
+                    : "Click Find opponent to enter the queue. You can play again after every result."}
+                </p>
+              </section>
+            ) : page === "Play" ? (
+              <>
+                <Play
+                  key={league.code + ":" + game.id}
+                  {...{ league, game, me, avatar, who, isDemo, act, show }}
+                  blocked={busy || (!isDemo && !online)}
+                  standings={table(true)}
+                  duel={duel}
+                  next={() => setPage("Schedule")}
+                />
+                {host &&
+                  !duel &&
+                  !arena &&
+                  !game.clock &&
+                  !game.moves.length &&
+                  !game.result && (
+                    <button
+                      className="link recovery"
+                      onClick={() => show("Record a forfeit")}
+                    >
+                      Host · Record a no-show
+                    </button>
+                  )}
+              </>
+            ) : page === "Standings" ? (
+              table()
+            ) : (
+              <Fixtures
+                key={league.code}
+                l={league}
+                me={me}
+                who={who}
+                openGame={openGame}
+              />
+            )}
+            {isDemo && (
+              <div className="demoFoot">
+                Practice game · Play both sides here.{" "}
+                {
+                  <button
+                    className="link"
+                    onClick={() => show("Create tournament")}
+                  >
+                    Start a tournament with friends
+                  </button>
+                }
+              </div>
+            )}
+          </main>
+        </>
+      )}
       {notice && !modal && (
         <div role="status" className="toast">
           {notice}
         </div>
       )}
       {modal && (
-        <Modal title={modal} close={close}>
-          {modal === "Record a forfeit" ? (
+        <Modal key={modal} title={modal} close={close}>
+          {modal === "Create game" ? (
+            <GameChoices show={show} practice={() => leaveRoom(true)} />
+          ) : modal === "Record a forfeit" ? (
             <>
               <p>
                 Choose the absent player. Their opponent receives a win. This is
@@ -1033,7 +1076,7 @@ function App() {
                     )
                   ) {
                     remember(league.code, null);
-                    resume("demo");
+                    leaveRoom();
                   }
                 }}
               >
@@ -1041,25 +1084,8 @@ function App() {
               </button>
             </>
           ) : modal === "My games" ? (
-            <>
-              <p>Leagues and duels saved in this browser</p>
-              {[
-                ["demo", { name: "Sunday Knights · Practice" }],
-                ...Object.entries(saved()),
-              ].map(([code, l]) => (
-                <button
-                  disabled={busy}
-                  className="switch"
-                  key={code}
-                  onClick={() => resume(code)}
-                >
-                  {l.name}
-                  {l.player ? " · " + l.player : ""}
-                  <ChevronRight />
-                </button>
-              ))}
-            </>
-          ) : modal === "Invite players" ? (
+            <MyGames seats={saved()} {...{ resume, busy, show }} />
+          ) : modal === "Invite players" && canInvite ? (
             <>
               <p>
                 Anyone with this link can take an open seat. Send it only to
@@ -1163,7 +1189,9 @@ function App() {
                         name="code"
                         required
                         placeholder="16-character code"
-                        defaultValue={inviteCode || ""}
+                        defaultValue={
+                          modal === "Join game" ? "" : inviteCode || ""
+                        }
                       />
                     </label>
                   )}

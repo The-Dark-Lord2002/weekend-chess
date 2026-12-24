@@ -2,9 +2,9 @@ import React from "react";
 
 export function Piece({ type, color }) {
   const white = color === "w";
-  const ink = "#20223a",
+  const ink = "#17271f",
     fill = white ? "#fffef7" : ink,
-    line = white ? ink : "#e9e9ff";
+    line = white ? ink : "#ebf3e9";
   return (
     <svg className="piece" viewBox="0 0 64 64" aria-hidden="true">
       <g

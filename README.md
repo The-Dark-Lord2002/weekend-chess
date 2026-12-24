@@ -1,14 +1,14 @@
 # Weekend Chess
 
-[Play online](https://weekend-chess-club.silkymaple1024.chatgpt.site/) · [Local practice](https://the-dark-lord2002.github.io/weekend-chess/?practice)
+[Play online](https://weekend-chess-club.silkymaple1024.chatgpt.site/) · [Local practice](https://weekend-chess-club.silkymaple1024.chatgpt.site/#practice)
 
-Play a private chess season with friends. The public practice board works on a single device. Use **Tournament** to switch to online play.
+The public home page lets you **Create game**, **Join game** with an invite link or code, or reopen a saved seat in **My games**. The home page never lists other players’ rooms. For a local practice board, choose **Create game** and **Practice on this device**.
 
-For a **1 vs 1** duel, choose your color or leave it random and share the invitation with one friend. The board opens when your friend joins. An accepted rematch swaps colors and keeps the match history. Duel results never affect league points.
+For a duel, select **Create game** and **1 vs 1 duel**, choose your color or leave it random and share the invitation with one friend. The board opens when your friend joins. An accepted rematch swaps colors and keeps the match history. Duel results never affect league points.
 
 ## Set up a club event
 
-1. Select **Tournament** and choose the format and capacity, up to 32 players including the organizer. Try **Swiss**, **30 players**, **6 rounds** and **Rapid 10+0** for a university event. This schedules 90 games across 15 boards. Budget at least two hours plus check-in and breaks.
+1. Select **Create game**, then **Tournament** and choose the format and capacity, up to 32 players including the organizer. Try **Swiss**, **30 players**, **6 rounds** and **Rapid 10+0** for a university event. This schedules 90 games across 15 boards. Budget at least two hours plus check-in and breaks.
 2. Share **Copy invite link** only with your group. It allows a visitor to claim an open seat. Each player should save **My seat → Copy private link** in a password manager. The private link signs you in on another device. Do not send it to the group.
 3. When everyone has joined, select **Start league**. You can also confirm a smaller roster before play. For a no-show after pairings, the host can open an unstarted board and record a forfeit.
 4. Open **Schedule** to play or spectate. For timed matches, both players select **Ready to play**. The first check-in lasts two minutes, or seven days for daily games. Once both are ready, a four-second countdown precedes White’s clock. In an arena, entering the queue is your check-in.
@@ -28,7 +28,7 @@ Select football (3/1/0) or chess (1/½/0) scoring. Swiss uses opponents’ combi
 
 UltraBullet, Bullet, Blitz, Rapid, Classical, Daily, Custom and Untimed are available. For example, 3+2 means three minutes per side plus two seconds after each move. Daily resets each turn. The arena requires a live clock. Duel rematches keep the chosen control.
 
-Use the league name to switch between saved seasons and practice. Clearing browser data signs you out. Lost seats cannot be recovered without a saved link or a signed-in device. The host cannot play for other members.
+Select **Home** to return to the landing page. **My games** lists saved seats in this browser. Refreshing a room in the same tab reopens it. To invite a friend, use **Copy invite link** in the waiting room. Copying the board address does not give access to a seat. Clearing browser data signs you out. Lost seats cannot be recovered without a saved link or a signed-in device. The host cannot play for other members.
 
 ## Development
 
