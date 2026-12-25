@@ -1,7 +1,12 @@
 import { LanguagePicker, useLanguage } from "./Language";
 import React from "react";
+import { Piece } from "./art";
 import {
+  ArrowUpRight,
   History,
+  Info,
+  House,
+  KeyRound,
   Link2,
   LockKeyhole,
   Plus,
@@ -22,7 +27,9 @@ export function Brand() {
   );
 }
 
-export function Landing({ show, children, practice }) {
+const portfolio = "https://the-dark-lord2002.github.io/Portfolio/";
+
+export function Landing({ about, show, children, practice }) {
   const { t } = useLanguage();
   const jump = () =>
     document.getElementById("how").scrollIntoView({
@@ -34,100 +41,221 @@ export function Landing({ show, children, practice }) {
     <div className="landing">
       <header>
         <div className="homeWrap row">
-          <div className="brand">
+          <a className="brand" href="#" aria-label={t("Weekend Chess home")}>
             <Brand />
-          </div>
+          </a>
           <div className="homeLinks line">
-            <button className="howLink" onClick={jump}>
-              {t("How it works")}
-            </button>
+            {!about && (
+              <button className="howLink" onClick={jump}>
+                {t("How it works")}
+              </button>
+            )}
+            <a
+              className="aboutLink"
+              href={about ? "#" : "#about"}
+              aria-label={about ? t("Home") : t("About")}
+            >
+              {about ? (
+                <House aria-hidden="true" />
+              ) : (
+                <Info aria-hidden="true" />
+              )}
+              <span>{about ? t("Home") : t("About")}</span>
+            </a>
             <LanguagePicker />
-            <button className="outline" onClick={() => show("My games")}>
+            <button
+              className="outline"
+              aria-label={t("My games")}
+              onClick={() => show("My games")}
+            >
               <History />
-              {t("My games")}
+              <span>{t("My games")}</span>
             </button>
           </div>
         </div>
       </header>
-      <main>
+      <main tabIndex={-1}>
         {children}
-        <section className="homeWrap hero">
-          <div className="intro">
-            <h1>
-              {t("Chess is better")}
-              <br />
-              <em>{t("with friends.")}</em>
-            </h1>
-            <p>
-              {t(
-                "Challenge a friend to a quick duel or host a tournament for up to 32 players. Play online and see who takes the crown.",
-              )}
-            </p>
-            <div className="heroButtons line">
-              <button className="primary" onClick={() => show("Create game")}>
-                <Plus />
-                {t("Create game")}
-              </button>
-              <button className="outline" onClick={() => show("Join game")}>
-                <Link2 />
-                {t("Join game")}
-              </button>
-              <button className="practiceAction" onClick={practice}>
-                <Monitor />
-                {t("Practice")}
-              </button>
-            </div>
-            <div className="privateNote line">
-              <LockKeyhole />
-              {t("Invite-only rooms")} <span>·</span> {t("No account needed")}
-            </div>
-          </div>
-          <div className="heroArt">
-            <img src="./chess-set.webp" alt="" fetchPriority="high" />
-          </div>
-        </section>
-        <section className="how" id="how">
-          <div className="homeWrap">
-            <h2>{t("How it works")}</h2>
-            <div className="steps">
-              <div>
-                <span>
-                  <Timer />
-                </span>
-                <h3>{t("Pick your pace")}</h3>
-                <p>
-                  {t(
-                    "Try a three-minute blitz game, take your time with rapid, or play without a clock.",
-                  )}
-                </p>
-              </div>
-              <div>
-                <span>
-                  <Users />
-                </span>
-                <h3>{t("Invite your friends")}</h3>
-                <p>
-                  {t(
-                    "Share your room link in the group chat. Friends can join from a phone or computer.",
-                  )}
-                </p>
-              </div>
-              <div>
-                <span>
-                  <Trophy />
-                </span>
-                <h3>{t("Play for first place")}</h3>
-                <p>
-                  {t(
-                    "Run it back with a rematch or start a league. We’ll keep track of the scores and standings.",
-                  )}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
+        {about ? (
+          <About show={show} />
+        ) : (
+          <Welcome show={show} practice={practice} />
+        )}
       </main>
+      {!about && (
+        <footer className="homeWrap row homeFooter">
+          <span>Weekend Chess</span>
+          <a href="#about">{t("About Weekend Chess")}</a>
+        </footer>
+      )}
     </div>
+  );
+}
+
+function Welcome({ show, practice }) {
+  const { t } = useLanguage();
+  return (
+    <>
+      <section className="homeWrap hero">
+        <div className="intro">
+          <h1>
+            {t("Chess is better")}
+            <br />
+            <em>{t("with friends.")}</em>
+          </h1>
+          <p>
+            {t(
+              "Challenge a friend to a quick duel or host a tournament for up to 32 players. Play online and see who takes the crown.",
+            )}
+          </p>
+          <div className="heroButtons line">
+            <button className="primary" onClick={() => show("Create game")}>
+              <Plus />
+              {t("Create game")}
+            </button>
+            <button className="outline" onClick={() => show("Join game")}>
+              <Link2 />
+              {t("Join game")}
+            </button>
+            <button className="practiceAction" onClick={practice}>
+              <Monitor />
+              {t("Practice")}
+            </button>
+          </div>
+          <div className="privateNote line">
+            <LockKeyhole />
+            {t("Invite-only rooms")} <span>·</span> {t("No account needed")}
+          </div>
+        </div>
+        <div className="heroArt">
+          <img src="./chess-set.webp" alt="" fetchPriority="high" />
+        </div>
+      </section>
+      <section className="how" id="how">
+        <div className="homeWrap">
+          <h2>{t("How it works")}</h2>
+          <div className="steps">
+            <div>
+              <span>
+                <Timer />
+              </span>
+              <h3>{t("Pick your pace")}</h3>
+              <p>
+                {t(
+                  "Try a three-minute blitz game, take your time with rapid, or play without a clock.",
+                )}
+              </p>
+            </div>
+            <div>
+              <span>
+                <Users />
+              </span>
+              <h3>{t("Invite your friends")}</h3>
+              <p>
+                {t(
+                  "Share your room link in the group chat. Friends can join from a phone or computer.",
+                )}
+              </p>
+            </div>
+            <div>
+              <span>
+                <Trophy />
+              </span>
+              <h3>{t("Play for first place")}</h3>
+              <p>
+                {t(
+                  "Run it back with a rematch or start a league. We’ll keep track of the scores and standings.",
+                )}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function About({ show }) {
+  const { t } = useLanguage();
+  return (
+    <article className="homeWrap about">
+      <div className="story">
+        <h1>{t("About Weekend Chess")}</h1>
+        <p className="opening">
+          {t(
+            "I’m a chess fan. When a friend asks, “One quick game?” I’m already thinking about my first move.",
+          )}
+        </p>
+        <p>
+          {t(
+            "Creating an account takes time, and a public profile can reveal more than you want to share. I made Weekend Chess so you and a friend can play a single game without signing up.",
+          )}
+        </p>
+        <div className="byline">
+          <span className="signature">
+            <Piece type="n" color="w" />
+          </span>
+          <div>
+            <strong>
+              <a href={portfolio} target="_blank" rel="noopener noreferrer">
+                {t("Created by {creator}", {
+                  creator: t("Mohammad Mahdi Arab"),
+                })}{" "}
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            </strong>
+            <span>
+              {t(
+                "Frontend developer and master’s student in software engineering at Shahrood University of Technology.",
+              )}
+            </span>
+            <span className="buildCredit">
+              {t("Built with help from GPT-Codex.")}
+            </span>
+          </div>
+        </div>
+      </div>
+      <section className="privacy">
+        <h2>{t("No account needed")}</h2>
+        <h3>
+          <Users aria-hidden="true" />
+          {t("What other players see")}
+        </h3>
+        <p>
+          {t(
+            "Choose a nickname. No email, password or public profile is required. Players in your room can see your nickname, moves and results.",
+          )}
+        </p>
+        <h3>
+          <KeyRound aria-hidden="true" />
+          {t("How we remember your seat")}
+        </h3>
+        <p>
+          {t(
+            "Your browser saves a private key for your seat. When you return, the server checks that key so you can pick up where you left off.",
+          )}
+        </p>
+        <h3>
+          <Link2 aria-hidden="true" />
+          {t("Which link to share")}
+        </h3>
+        <p>
+          {t(
+            "Share the invite with friends. Anyone with it can take an open seat before play starts. Keep your private sign-in link to yourself. Anyone with that link can play as you.",
+          )}
+        </p>
+      </section>
+      <div className="heroButtons line">
+        <button className="primary" onClick={() => show("Create game")}>
+          <Plus />
+          {t("Create game")}
+        </button>
+        <button className="outline" onClick={() => show("Join game")}>
+          <Link2 />
+          {t("Join game")}
+        </button>
+      </div>
+    </article>
   );
 }
 

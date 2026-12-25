@@ -335,5 +335,19 @@
   "Upcoming": "開始前",
   "Finished": "終了",
   "My matches": "自分の対局",
-  "All rounds": "全ラウンド"
+  "All rounds": "全ラウンド",
+  "About": "このサイトについて",
+  "About Weekend Chess": "Weekend Chess について",
+  "I’m a chess fan. When a friend asks, “One quick game?” I’m already thinking about my first move.": "私はチェスが大好きです。友だちに「ちょっと一局どう？」と誘われたときには、もう初手を考えています。",
+  "Creating an account takes time, and a public profile can reveal more than you want to share. I made Weekend Chess so you and a friend can play a single game without signing up.": "アカウントの作成には時間がかかります。公開プロフィールで、知られたくない情報まで人に見えてしまうこともあります。友だちと一局だけ遊びたいときに、登録なしですぐに対局できるように Weekend Chess を作りました。",
+  "Created by {creator}": "制作者　{creator}",
+  "Built with help from GPT-Codex.": "GPT-Codex の力を借りて開発しました。",
+  "What other players see": "他のプレイヤーに見える情報",
+  "Choose a nickname. No email, password or public profile is required. Players in your room can see your nickname, moves and results.": "ニックネームを決めるだけで遊べます。メールアドレスもパスワードも公開プロフィールも必要ありません。同じルームのプレイヤーには、ニックネーム、指し手、対局結果が表示されます。",
+  "How we remember your seat": "自分の席に戻れる仕組み",
+  "Your browser saves a private key for your seat. When you return, the server checks that key so you can pick up where you left off.": "ブラウザがあなたの席専用の秘密鍵を保存します。戻ってきたときにサーバーがその鍵を確認するので、続きから遊べます。",
+  "Which link to share": "友だちに送るリンク",
+  "Share the invite with friends. Anyone with it can take an open seat before play starts. Keep your private sign-in link to yourself. Anyone with that link can play as you.": "友だちには招待リンクを送りましょう。開始前なら、招待リンクを持っている人は誰でも空いている席に座れます。自分専用のログインリンクは誰にも教えないでください。そのリンクがあれば、誰でもあなたとして対局できます。",
+  "Mohammad Mahdi Arab": "Mohammad Mahdi Arab",
+  "Frontend developer and master’s student in software engineering at Shahrood University of Technology.": "フロントエンド開発者。シャールード工科大学の修士課程でソフトウェア工学を専攻。"
 }

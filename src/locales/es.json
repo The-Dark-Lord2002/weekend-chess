@@ -335,5 +335,19 @@
   "Upcoming": "Próximas",
   "Finished": "Finalizadas",
   "My matches": "Mis partidas",
-  "All rounds": "Todas las rondas"
+  "All rounds": "Todas las rondas",
+  "About": "Acerca de",
+  "About Weekend Chess": "Acerca de Weekend Chess",
+  "I’m a chess fan. When a friend asks, “One quick game?” I’m already thinking about my first move.": "Me encanta el ajedrez. Cuando un amigo me pregunta «¿Una partida rápida?», ya estoy pensando en mi primera jugada.",
+  "Creating an account takes time, and a public profile can reveal more than you want to share. I made Weekend Chess so you and a friend can play a single game without signing up.": "Crear una cuenta lleva tiempo y un perfil público puede revelar más de lo que quieres compartir. Creé Weekend Chess para que puedas jugar una sola partida con un amigo sin tener que registrarte.",
+  "Created by {creator}": "Creado por {creator}",
+  "Built with help from GPT-Codex.": "Desarrollado con la ayuda de GPT-Codex.",
+  "What other players see": "Qué ven los demás jugadores",
+  "Choose a nickname. No email, password or public profile is required. Players in your room can see your nickname, moves and results.": "Elige un apodo. No necesitas correo electrónico, contraseña ni perfil público. Los jugadores de tu sala pueden ver tu apodo, tus jugadas y tus resultados.",
+  "How we remember your seat": "Cómo reconocemos tu plaza",
+  "Your browser saves a private key for your seat. When you return, the server checks that key so you can pick up where you left off.": "Tu navegador guarda una clave privada para tu plaza. Cuando vuelves, el servidor comprueba esa clave para que puedas seguir donde lo dejaste.",
+  "Which link to share": "Qué enlace compartir",
+  "Share the invite with friends. Anyone with it can take an open seat before play starts. Keep your private sign-in link to yourself. Anyone with that link can play as you.": "Comparte la invitación con tus amigos. Antes de empezar, cualquiera que la tenga puede ocupar una plaza libre. Guarda tu enlace privado de acceso solo para ti. Quien lo tenga puede jugar en tu nombre.",
+  "Mohammad Mahdi Arab": "Mohammad Mahdi Arab",
+  "Frontend developer and master’s student in software engineering at Shahrood University of Technology.": "Desarrollador frontend y estudiante de máster en Ingeniería de Software en la Universidad Tecnológica de Shahrood."
 }

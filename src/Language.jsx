@@ -30,8 +30,7 @@ export function LanguageProvider({ children }) {
   useLayoutEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = direction(language);
-    document.title = "Weekend Chess · " + value.t("Play chess with friends");
-  }, [value, language]);
+  }, [language]);
   return <Locale.Provider value={value}>{children}</Locale.Provider>;
 }
 

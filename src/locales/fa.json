@@ -335,5 +335,19 @@
   "Upcoming": "پیش رو",
   "Finished": "تمام‌شده",
   "My matches": "مسابقات من",
-  "All rounds": "همه دورها"
+  "All rounds": "همه دورها",
+  "About": "درباره",
+  "About Weekend Chess": "دربارهٔ Weekend Chess",
+  "I’m a chess fan. When a friend asks, “One quick game?” I’m already thinking about my first move.": "من عاشق شطرنجم. تا دوستی می‌پرسد «یه دست بازی کنیم؟» به اولین حرکتم فکر می‌کنم.",
+  "Creating an account takes time, and a public profile can reveal more than you want to share. I made Weekend Chess so you and a friend can play a single game without signing up.": "ساختن حساب کاربری وقت می‌برد و ممکن است پروفایل عمومی اطلاعاتی را نشان بدهد که نخواهید با دیگران به اشتراک بگذارید. Weekend Chess را ساختم تا بتوانید بدون ثبت‌نام با دوستتان یک دست شطرنج بازی کنید.",
+  "Created by {creator}": "سازندهٔ بازی {creator}",
+  "Built with help from GPT-Codex.": "این بازی را با کمک GPT-Codex ساختم.",
+  "What other players see": "آنچه دیگر بازیکنان می‌بینند",
+  "Choose a nickname. No email, password or public profile is required. Players in your room can see your nickname, moves and results.": "یک نام مستعار انتخاب کنید. به ایمیل، رمز عبور یا پروفایل عمومی نیازی ندارید. بازیکنان اتاق شما می‌توانند نام مستعار، حرکت‌ها و نتایجتان را ببینند.",
+  "How we remember your seat": "چطور جای شما را تشخیص می‌دهیم",
+  "Your browser saves a private key for your seat. When you return, the server checks that key so you can pick up where you left off.": "مرورگرتان یک کلید خصوصی برای جای شما ذخیره می‌کند. وقتی برمی‌گردید، سرور این کلید را بررسی می‌کند تا بتوانید از همان‌جایی که بازی را ترک کردید ادامه بدهید.",
+  "Which link to share": "کدام پیوند را به اشتراک بگذارید",
+  "Share the invite with friends. Anyone with it can take an open seat before play starts. Keep your private sign-in link to yourself. Anyone with that link can play as you.": "لینک دعوت را برای دوستانتان بفرستید. هر کسی که این لینک را داشته باشد می‌تواند پیش از شروع بازی یک جای خالی بگیرد. لینک ورود خصوصی‌تان را به کسی ندهید. هر کس این لینک را داشته باشد می‌تواند به نام شما بازی کند.",
+  "Mohammad Mahdi Arab": "محمدمهدی عرب",
+  "Frontend developer and master’s student in software engineering at Shahrood University of Technology.": "توسعه‌دهندهٔ فرانت‌اند و دانشجوی کارشناسی ارشد مهندسی نرم‌افزار در دانشگاه صنعتی شاهرود."
 }

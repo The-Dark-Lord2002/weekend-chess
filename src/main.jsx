@@ -60,6 +60,7 @@ const demo = () => get("demo") || demoLeague();
 const home = location.origin + location.pathname;
 if (recovery || inviteCode || (hash.has("room") && !saved()[initialCode]))
   history.replaceState(null, "", location.pathname);
+const publicPage = () => (location.hash === "#about" ? "about" : "home");
 const nav = [
   ["Play", Swords],
   ["Match map", Network],
@@ -121,8 +122,8 @@ function InviteExpiry({ until }) {
 
 function App() {
   const { t } = useLanguage();
-  const [landing, setLanding] = useState(
-    !hash.has("practice") || !!inviteCode || !!recovery,
+  const [landing, setLanding] = useState(() =>
+    hash.has("practice") && !inviteCode && !recovery ? null : publicPage(),
   );
   const [league, setLeague] = useState(demo),
     [me, setMe] = useState(null);
@@ -269,7 +270,7 @@ function App() {
     setMatch(null);
     setPage(!l.duel && isDone(l) ? "Standings" : "Play");
     close();
-    setLanding(false);
+    setLanding(null);
     history.replaceState(null, "", location.pathname + "#room");
     window.scrollTo(0, 0);
   }
@@ -279,7 +280,7 @@ function App() {
     sessionStorage.removeItem(roomKey);
     setMe(null);
     setLeague(demo());
-    setLanding(!practice);
+    setLanding(practice ? null : "home");
     setPage("Play");
     setMapFilter({});
     setMatch(null);
@@ -310,10 +311,29 @@ function App() {
   }
   useEffect(() => {
     initial();
-    const reload = () => location.reload();
-    window.addEventListener("hashchange", reload);
-    return () => window.removeEventListener("hashchange", reload);
   }, []);
+  useEffect(() => {
+    document.title =
+      landing === "about"
+        ? t("About Weekend Chess")
+        : "Weekend Chess · " + t("Play chess with friends");
+  }, [landing, t]);
+  useEffect(() => {
+    const navigate = () => {
+      // Only public pages can switch in place. Room links must go through
+      // the startup logic that consumes and clears invitation or seat keys.
+      if (!landing || (location.hash && location.hash !== "#about")) {
+        location.reload();
+        return;
+      }
+      close();
+      setLanding(publicPage());
+      window.scrollTo(0, 0);
+      document.querySelector(".landing main")?.focus({ preventScroll: true });
+    };
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, [landing]);
   const timed =
     ownOpen.some((g) => g.clock || g.ready) ||
     (arena && league.queue?.some((q) => q.id === me));
@@ -650,7 +670,11 @@ function App() {
   return (
     <>
       {landing ? (
-        <Landing show={show} practice={() => leaveRoom(true)}>
+        <Landing
+          about={landing === "about"}
+          show={show}
+          practice={() => leaveRoom(true)}
+        >
           {returnError && (
             <div role="alert" className="homeWrap">
               <p className="message">

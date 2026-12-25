@@ -335,5 +335,19 @@
   "Upcoming": "आगामी",
   "Finished": "समाप्त",
   "My matches": "मेरे मैच",
-  "All rounds": "सभी राउंड"
+  "All rounds": "सभी राउंड",
+  "About": "परिचय",
+  "About Weekend Chess": "Weekend Chess के बारे में",
+  "I’m a chess fan. When a friend asks, “One quick game?” I’m already thinking about my first move.": "मुझे शतरंज बहुत पसंद है। जब कोई दोस्त पूछता है, “एक बाज़ी हो जाए?” तो मैं अपनी पहली चाल के बारे में सोचने लगता हूँ।",
+  "Creating an account takes time, and a public profile can reveal more than you want to share. I made Weekend Chess so you and a friend can play a single game without signing up.": "खाता बनाने में समय लगता है और सार्वजनिक प्रोफ़ाइल से ऐसी जानकारी भी दिख सकती है जिसे आप साझा नहीं करना चाहते। मैंने Weekend Chess इसलिए बनाया ताकि आप बिना खाता बनाए दोस्त के साथ एक बाज़ी खेल सकें।",
+  "Created by {creator}": "निर्माता {creator}",
+  "Built with help from GPT-Codex.": "इसे बनाने में GPT-Codex ने मदद की।",
+  "What other players see": "दूसरे खिलाड़ी क्या देख सकते हैं",
+  "Choose a nickname. No email, password or public profile is required. Players in your room can see your nickname, moves and results.": "अपना उपनाम चुनें। ईमेल, पासवर्ड या सार्वजनिक प्रोफ़ाइल की ज़रूरत नहीं है। आपके कमरे के खिलाड़ी आपका उपनाम, आपकी चालें और नतीजे देख सकते हैं।",
+  "How we remember your seat": "हम आपकी सीट कैसे पहचानते हैं",
+  "Your browser saves a private key for your seat. When you return, the server checks that key so you can pick up where you left off.": "आपका ब्राउज़र आपकी सीट के लिए एक निजी कुंजी सेव करता है। जब आप लौटते हैं, तो सर्वर उस कुंजी की जाँच करता है ताकि आप वहीं से खेल जारी रख सकें जहाँ आपने छोड़ा था।",
+  "Which link to share": "कौन सा लिंक साझा करें",
+  "Share the invite with friends. Anyone with it can take an open seat before play starts. Keep your private sign-in link to yourself. Anyone with that link can play as you.": "दोस्तों को निमंत्रण लिंक भेजें। खेल शुरू होने से पहले इस लिंक वाला कोई भी व्यक्ति खाली सीट ले सकता है। अपना निजी साइन-इन लिंक किसी को न दें। जिसके पास वह लिंक है, वह आपकी जगह खेल सकता है।",
+  "Mohammad Mahdi Arab": "Mohammad Mahdi Arab",
+  "Frontend developer and master’s student in software engineering at Shahrood University of Technology.": "फ़्रंटएंड डेवलपर और शाहरोद प्रौद्योगिकी विश्वविद्यालय में सॉफ़्टवेयर इंजीनियरिंग के स्नातकोत्तर छात्र।"
 }

@@ -498,3 +498,224 @@
     font-size: 0.78rem;
   }
 }
+
+.landing a {
+  text-decoration: none;
+  color: inherit;
+}
+.landing a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.landing .brand:hover {
+  text-decoration: none;
+}
+.landing a:focus-visible {
+  outline: 3px solid #ee9b28;
+  outline-offset: 4px;
+}
+.landing main:focus {
+  outline: none;
+}
+.aboutLink {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.aboutLink svg {
+  display: none;
+}
+.homeFooter {
+  padding-block: 24px;
+  color: #476354;
+  font-size: 0.95rem;
+}
+.homeFooter a {
+  padding-block: 10px;
+  color: var(--primary);
+  font-weight: 650;
+  text-align: end;
+}
+.about {
+  max-width: 1090px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: "story privacy" "actions privacy";
+  align-content: center;
+  grid-template-rows: 1fr auto;
+  gap: 34px clamp(36px, 6vw, 90px);
+  padding-block: clamp(52px, 6vw, 90px);
+}
+.story {
+  grid-area: story;
+  align-self: end;
+}
+.about h1 {
+  font-size: clamp(2.6rem, 4.65vw, 4rem);
+  line-height: 1.09;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.about p {
+  margin: 0;
+  color: #425e4d;
+  font-size: 1.11rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.about .opening {
+  margin-block: 24px 18px;
+  color: #17653f;
+  font:
+    italic 520 clamp(1.42rem, 2vw, 1.8rem)/1.4 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: -0.023em;
+}
+:root:is(:lang(hi), :lang(ja), :lang(zh), [dir="rtl"]) .opening {
+  font-family: DM, system-ui, sans-serif;
+  font-style: normal;
+  letter-spacing: normal;
+  line-height: 1.6;
+}
+.byline {
+  display: flex;
+  gap: 15px;
+  align-items: flex-start;
+  color: #4b6254;
+  margin-top: 26px;
+  line-height: 1.5;
+}
+.signature {
+  background: #dcecd6;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.signature .piece {
+  width: 38px;
+  height: 38px;
+}
+.byline strong {
+  display: block;
+  font-size: 1.08rem;
+  color: #112f23;
+  overflow-wrap: anywhere;
+}
+.byline strong a {
+  color: var(--primary);
+}
+.byline .lucide {
+  vertical-align: text-bottom;
+}
+.buildCredit {
+  display: block;
+  margin-top: 5px;
+  font-weight: 600;
+}
+.about .heroButtons {
+  grid-area: actions;
+}
+.privacy {
+  grid-area: privacy;
+  align-self: center;
+  position: relative;
+  padding: clamp(26px, 3.2vw, 48px);
+  border-radius: 24px;
+  background: #eaf3e4;
+  overflow: hidden;
+}
+.privacy::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: 96px;
+  height: 96px;
+  background: repeating-conic-gradient(#b3d3a6 0 25%, transparent 25% 50%) 0
+    0/48px 48px;
+  mask-image: radial-gradient(circle at top right, black, transparent 70%);
+}
+[dir="rtl"] .privacy::before {
+  transform: scaleX(-1);
+}
+.privacy h2 {
+  font-size: clamp(1.45rem, 2.1vw, 1.9rem);
+  line-height: 1.25;
+  padding-inline-end: 30px;
+}
+.privacy h3 {
+  margin: 24px 0 6px;
+  color: #155934;
+  font-size: 1.08rem;
+}
+.privacy h3 svg {
+  flex: none;
+}
+.privacy p {
+  font-size: 1.02rem;
+}
+@media (max-width: 900px) {
+  .howLink {
+    display: none;
+  }
+  .about {
+    max-width: 610px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "story" "privacy" "actions";
+    padding-block: 40px 58px;
+    gap: 30px;
+  }
+  .about .heroButtons {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 560px) {
+  .aboutLink {
+    width: 38px;
+    justify-content: center;
+    color: #174f35;
+  }
+  .aboutLink span {
+    display: none;
+  }
+  .aboutLink svg {
+    display: block;
+  }
+  .about h1 {
+    font-size: clamp(2.1rem, 9.5vw, 2.65rem);
+  }
+  .about .opening {
+    margin-block: 18px 14px;
+  }
+  .about .story p:not(.opening) {
+    font-size: 1.02rem;
+  }
+  .privacy {
+    padding: 24px 20px;
+    border-radius: 18px;
+  }
+  .about .heroButtons button {
+    flex: 1;
+    max-width: none;
+    padding: 10px;
+  }
+}
+@media (max-width: 430px) {
+  .landing .homeLinks .outline svg {
+    display: block;
+  }
+  .homeLinks .outline span {
+    display: none;
+  }
+  .homeLinks .outline {
+    width: 40px;
+  }
+}

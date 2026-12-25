@@ -335,5 +335,19 @@
   "Upcoming": "未开始",
   "Finished": "已结束",
   "My matches": "我的比赛",
-  "All rounds": "全部轮次"
+  "All rounds": "全部轮次",
+  "About": "关于",
+  "About Weekend Chess": "关于 Weekend Chess",
+  "I’m a chess fan. When a friend asks, “One quick game?” I’m already thinking about my first move.": "我很喜欢下国际象棋。朋友一问“来一局吗？”，我就已经在想第一步该怎么走了。",
+  "Creating an account takes time, and a public profile can reveal more than you want to share. I made Weekend Chess so you and a friend can play a single game without signing up.": "注册账号需要时间，公开的个人资料也可能透露你不想分享的信息。我做了 Weekend Chess，让你和朋友不用注册也能随时下上一局。",
+  "Created by {creator}": "创作者 {creator}",
+  "Built with help from GPT-Codex.": "在 GPT-Codex 的协助下开发。",
+  "What other players see": "其他玩家能看到什么",
+  "Choose a nickname. No email, password or public profile is required. Players in your room can see your nickname, moves and results.": "选个昵称就好。无需邮箱、密码或公开的个人资料。同一房间里的玩家可以看到你的昵称、走法和对局结果。",
+  "How we remember your seat": "我们如何认出你",
+  "Your browser saves a private key for your seat. When you return, the server checks that key so you can pick up where you left off.": "浏览器会为你的座位保存一把私钥。你回来时，服务器会验证这把密钥，让你继续之前的对局。",
+  "Which link to share": "应该分享哪个链接",
+  "Share the invite with friends. Anyone with it can take an open seat before play starts. Keep your private sign-in link to yourself. Anyone with that link can play as you.": "把邀请链接发给朋友。对局开始前，任何拿到邀请的人都能加入空位。请保管好你的私人登录链接，拿到它的人可以用你的身份下棋。",
+  "Mohammad Mahdi Arab": "Mohammad Mahdi Arab",
+  "Frontend developer and master’s student in software engineering at Shahrood University of Technology.": "前端开发者，沙赫鲁德理工大学软件工程硕士研究生。"
 }

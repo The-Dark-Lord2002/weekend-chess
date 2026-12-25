@@ -65,3 +65,14 @@ test("all interface messages and interpolation fields are in every catalog", () 
     }
   }
 });
+
+test("the About page credits the creator and GPT-Codex across languages", () => {
+  for (const language of Object.keys(languages)) {
+    const t = translator(language);
+    const creator = language === "fa" ? "محمدمهدی عرب" : "Mohammad Mahdi Arab";
+    assert.equal(t("Mohammad Mahdi Arab"), creator);
+    assert.ok(t("Created by {creator}", { creator }).includes(creator));
+    assert.match(t("Built with help from GPT-Codex."), /GPT-Codex/);
+    assert.match(t("About Weekend Chess"), /Weekend Chess/);
+  }
+});

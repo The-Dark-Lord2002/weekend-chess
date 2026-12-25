@@ -335,5 +335,19 @@
   "Upcoming": "القادمة",
   "Finished": "المنتهية",
   "My matches": "مواجهاتي",
-  "All rounds": "كل الجولات"
+  "All rounds": "كل الجولات",
+  "About": "عن اللعبة",
+  "About Weekend Chess": "عن Weekend Chess",
+  "I’m a chess fan. When a friend asks, “One quick game?” I’m already thinking about my first move.": "أحب الشطرنج. ما إن يسألني صديق «ما رأيك في مباراة سريعة؟» حتى أبدأ بالتفكير في نقلتي الأولى.",
+  "Creating an account takes time, and a public profile can reveal more than you want to share. I made Weekend Chess so you and a friend can play a single game without signing up.": "إنشاء حساب يستغرق وقتًا، وقد يُظهر الملف الشخصي العام معلومات تفضّل الاحتفاظ بها لنفسك. صمّمت Weekend Chess لتتمكن من لعب مباراة واحدة مع صديق دون الحاجة إلى التسجيل.",
+  "Created by {creator}": "من إنشاء {creator}",
+  "Built with help from GPT-Codex.": "طوّرت اللعبة بمساعدة GPT-Codex.",
+  "What other players see": "ما يراه اللاعبون الآخرون",
+  "Choose a nickname. No email, password or public profile is required. Players in your room can see your nickname, moves and results.": "اختر اسمًا مستعارًا. لا تحتاج إلى بريد إلكتروني أو كلمة مرور أو ملف شخصي عام. يمكن للاعبين في غرفتك رؤية اسمك المستعار ونقلاتك ونتائجك.",
+  "How we remember your seat": "كيف نتعرّف على مقعدك",
+  "Your browser saves a private key for your seat. When you return, the server checks that key so you can pick up where you left off.": "يحفظ متصفحك مفتاحًا خاصًا بمقعدك. عند عودتك، يتحقق الخادم من هذا المفتاح لتتمكن من متابعة اللعب من حيث توقفت.",
+  "Which link to share": "أي رابط تشارك مع أصدقائك",
+  "Share the invite with friends. Anyone with it can take an open seat before play starts. Keep your private sign-in link to yourself. Anyone with that link can play as you.": "شارك رابط الدعوة مع أصدقائك. يمكن لأي شخص لديه الدعوة شغل مقعد شاغر قبل بدء اللعب. احتفظ برابط تسجيل الدخول الخاص بك لنفسك، فكل من يملكه يستطيع اللعب باسمك.",
+  "Mohammad Mahdi Arab": "Mohammad Mahdi Arab",
+  "Frontend developer and master’s student in software engineering at Shahrood University of Technology.": "مطوّر واجهات أمامية وطالب ماجستير في هندسة البرمجيات بجامعة شاهرود للتكنولوجيا."
 }
