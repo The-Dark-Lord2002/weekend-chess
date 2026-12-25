@@ -3,6 +3,8 @@ import {
   Crown,
   Eye,
   Radio,
+  CalendarDays,
+  UserRound,
   Swords,
   Trophy,
   History,
@@ -10,11 +12,9 @@ import {
 } from "lucide-react";
 import { useLanguage } from "./Language";
 import { stageLabel } from "./Tournament";
-import { winner } from "./competition";
+import { winner, onMove } from "./competition";
+import { gameStatus, matchSchedule } from "./matchSchedule";
 
-function live(g) {
-  return !g.result && !!(g.moves.length || g.clock);
-}
 export function MatchMap({
   league,
   ranked,
@@ -26,29 +26,25 @@ export function MatchMap({
   setFilter,
   isDemo,
 }) {
-  const { t } = useLanguage();
-  const { player = "", round = "all" } = filter;
+  const { t, language } = useLanguage();
+  const { player = "", round = "all", status = "all" } = filter;
   const arena = league.format === "arena";
-  const stages = new Map(league.playoffs?.map((stage) => [stage.round, stage]));
-  const rounds = [...new Set(league.games.map((g) => g.round))];
-  const label = (n) =>
-    stages.has(n)
-      ? stageLabel(t, stages.get(n).remaining)
-      : t(arena ? "Game {n}" : "Round {n}", { n });
-  const all = league.games;
-  const matches = all.filter(
-    (g) =>
-      (!player || [g.black, g.white].includes(player)) &&
-      (round === "all" ||
-        (round === "live" ? live(g) : g.round === Number(round))),
+  const { options, visible, counts, weekly } = matchSchedule(
+    league,
+    filter,
+    language,
   );
-  const groups = new Map();
-  for (const g of matches) {
-    if (!groups.has(g.round)) groups.set(g.round, []);
-    groups.get(g.round).push(g);
-  }
-  const order = Array.from(groups);
-  if (arena) order.reverse();
+  const label = (group) =>
+    group.stage
+      ? stageLabel(t, group.stage)
+      : t(arena ? "Game {n}" : "Round {n}", { n: group.number });
+  const tabs = [
+    ["all", t("All")],
+    ["upcoming", t("Upcoming")],
+    ["live", t("Live")],
+    ["finished", t("Finished")],
+  ];
+  const filterPlayer = (id) => setFilter({ ...filter, player: id });
   const rows = new Map(ranked.map((p) => [p.id, p]));
   const leader = ranked[0];
   function person(g, side) {
@@ -72,27 +68,41 @@ export function MatchMap({
   }
   function board(g) {
     const mine = isDemo || [g.white, g.black].includes(me);
-    const action = g.result ? t("Replay") : mine ? t("Play") : t("Watch");
+    const live = gameStatus(g) === "live";
+    const turn = live && g[onMove(g)] === me;
+    const action = g.result
+      ? t("Replay")
+      : turn
+        ? t("Your turn")
+        : mine
+          ? t("Play")
+          : t("Watch");
     const Icon = g.result ? History : mine ? Swords : Eye;
     return (
       <button
         key={g.id}
         data-board={g.id}
-        className="mapPair"
+        className={"mapPair" + (turn ? " myturn" : "")}
         onClick={() => openGame(g)}
       >
         {person(g, "white")}
         <span className="mapCenter">
           <strong dir="ltr">{g.result || t("vs")}</strong>
-          <small className={live(g) ? "onAir" : ""}>
-            {live(g)
+          <small className={live ? "onAir" : ""}>
+            {live
               ? t("Live")
               : g.ready
                 ? t("Ready")
-                : g.group != null
-                  ? t("Group {id}", { id: String.fromCharCode(65 + g.group) })
+                : g.replayOf
+                  ? t("Replay")
                   : null}
           </small>
+          {g.group != null && (
+            <small>
+              {t("Group {id}", { id: String.fromCharCode(65 + g.group) })}
+            </small>
+          )}
+          {arena && g.reason && <small>{t(g.reason)}</small>}
         </span>
         {person(g, "black")}
         <span className="mapWatch">
@@ -110,31 +120,38 @@ export function MatchMap({
             <Network />
             {t("Match map")}
           </h3>
-          <button
-            className="liveOnly"
-            aria-pressed={round === "live"}
-            onClick={() =>
-              setFilter({ player, round: round === "live" ? "all" : "live" })
-            }
-          >
-            <Radio />
-            {t("Live")} ·{" "}
-            {
-              all.filter(
-                (g) =>
-                  live(g) && (!player || [g.white, g.black].includes(player)),
-              ).length
-            }
-          </button>
+          {me && (
+            <button
+              className="mineToggle"
+              aria-pressed={player === me}
+              onClick={() => filterPlayer(player === me ? "" : me)}
+            >
+              <UserRound />
+              {t("My matches")}
+            </button>
+          )}
+        </div>
+        <div className="mapTabs" role="group" aria-label={t("Match map")}>
+          {tabs.map(([id, text]) => (
+            <button
+              key={id}
+              className={id === "live" ? "liveOnly" : ""}
+              aria-pressed={status === id}
+              onClick={() =>
+                setFilter({ ...filter, status: status === id ? "all" : id })
+              }
+            >
+              {id === "live" && <Radio />}
+              {text} <span>{counts[id]}</span>
+            </button>
+          ))}
         </div>
         <div className="mapFilters">
           <label>
             {t("Player")}
             <select
               value={player}
-              onChange={(e) =>
-                setFilter({ player: e.target.value, round: "all" })
-              }
+              onChange={(e) => filterPlayer(e.target.value)}
             >
               <option value="">{t("All players")}</option>
               {league.players.map((p) => (
@@ -149,68 +166,65 @@ export function MatchMap({
             {t(arena ? "Game" : "Rounds")}
             <select
               value={round}
-              onChange={(e) => setFilter({ player, round: e.target.value })}
+              onChange={(e) => setFilter({ ...filter, round: e.target.value })}
             >
-              <option value="all">{t("All games")}</option>
-              <option value="live">{t("Live")}</option>
-              {rounds.map((n) => (
-                <option key={n} value={n}>
-                  {label(n)}
+              <option value="all">
+                {t(arena ? "All games" : "All rounds")}
+              </option>
+              {options.map((group) => (
+                <option key={group.number} value={group.number}>
+                  {label(group)}
+                  {group.date ? " · " + group.date : ""}
                 </option>
               ))}
             </select>
           </label>
         </div>
-        <div className="pairList" key={player + ":" + round}>
-          {order.length === 0 && (
+        {weekly && (
+          <p className="dateNote">
+            <CalendarDays />
+            {t("Dates are suggestions.")}
+          </p>
+        )}
+        <div className="pairList" key={[player, round, status].join(":")}>
+          {!visible.length && (
             <p className="foot">
-              {t(all.length ? "No matching games." : "No games yet.")}
+              {t(league.games.length ? "No matching games." : "No games yet.")}
             </p>
           )}
-          {order.map(([n, games]) => {
-            const byes = [
-              ...(league.byes || [])
-                .filter((b) => b.round === n)
-                .map((b) => b.id),
-              ...(stages.get(n)?.automatic || []),
-            ];
-            if (
-              !arena &&
-              (!league.format ||
-                ["single", "return"].includes(league.format)) &&
-              league.players.length % 2
-            ) {
-              const paired = new Set(
-                all
-                  .filter((g) => g.round === n)
-                  .flatMap((g) => [g.white, g.black]),
-              );
-              byes.push(
-                ...league.players
-                  .filter((p) => !paired.has(p.id))
-                  .map((p) => p.id),
-              );
-            }
-            return (
-              <section className="roundBlock" key={n}>
-                <h4>
-                  {label(n)}
-                  <small>
-                    {t("{n} of {total} played", {
-                      n: games.filter((g) => g.result && !g.void).length,
-                      total: games.length,
-                    })}
-                  </small>
-                </h4>
-                {games.map(board)}
-                {!!byes.length && !player && round !== "live" && (
-                  <p>
-                    {t("Bye")} · {byes.map((id) => who(id).name).join(", ")}
-                  </p>
-                )}
-              </section>
-            );
-          })}
+          {visible.map((group) => (
+            <section className="roundBlock" key={group.number}>
+              <h4>
+                <span>
+                  {label(group)}
+                  {group.date && (
+                    <span className="roundDate">
+                      <CalendarDays />
+                      {group.date}
+                    </span>
+                  )}
+                </span>
+                <small>
+                  {t("{n} of {total} played", {
+                    n: group.played,
+                    total: group.total,
+                  })}
+                </small>
+              </h4>
+              {group.games.map(board)}
+              {group.byes.map((id) => (
+                <p className="roundBye" key={id}>
+                  {league.format === "swiss"
+                    ? t("Bye · {name} gets a win’s points", {
+                        name: who(id).name,
+                      })
+                    : (group.stage ? t("Advance by bye") : t("Bye")) +
+                      " · " +
+                      who(id).name}
+                </p>
+              ))}
+            </section>
+          ))}
         </div>
       </section>
       <section className="card mapRanks">
@@ -232,9 +246,7 @@ export function MatchMap({
                   : "")
               }
               aria-pressed={p.id === player}
-              onClick={() =>
-                setFilter({ player: p.id === player ? "" : p.id, round: "all" })
-              }
+              onClick={() => filterPlayer(p.id === player ? "" : p.id)}
             >
               <span>{p.rank}</span>
               {avatar(p.id)}

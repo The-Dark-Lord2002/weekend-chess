@@ -1103,10 +1103,10 @@ td .line b,
     padding: 16px;
   }
 }
-.scheduleIntro h2 {
+.duelIntro h2 {
   margin-top: 4px;
 }
-.scheduleIntro p {
+.duelIntro p {
   margin: 6px 0 18px;
   font-size: 15px;
 }
@@ -1273,10 +1273,6 @@ td .line b,
   background: var(--primary);
   color: white;
   border-color: var(--primary);
-}
-.choices.filter {
-  max-width: 290px;
-  margin-bottom: 16px;
 }
 .eventInfo,
 .arenaStrip,

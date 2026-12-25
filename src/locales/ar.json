@@ -138,7 +138,6 @@
   "Latest position": "الوضع الحالي",
   "Return to latest position": "العودة للوضع الحالي",
   "History": "السجل",
-  "Schedule": "الجدول",
   "Watching this game": "تشاهد المباراة",
   "Get ready…": "استعد…",
   "Check in below the board": "أكّد استعدادك أسفل الرقعة",
@@ -199,7 +198,6 @@
   "My seat": "مقعدي",
   "Reconnecting…": "إعادة الاتصال…",
   "Duel history": "سجل المواجهات",
-  "Fixtures": "المواجهات",
   "Pick any match to play or watch.": "اختر مباراة للعب أو المشاهدة.",
   "Dates are suggestions.": "التواريخ مقترحة.",
   "Game {n} of {total}": "مباراة {n} من {total}",
@@ -332,5 +330,10 @@
   "Invalid move.": "نقلة غير قانونية.",
   "Unknown action.": "طلب غير صالح.",
   "Enter a name between 1 and 22 characters.": "أدخل اسمًا من 1 إلى 22 حرفًا.",
-  "Enter a name between 1 and 38 characters.": "أدخل اسمًا من 1 إلى 38 حرفًا."
+  "Enter a name between 1 and 38 characters.": "أدخل اسمًا من 1 إلى 38 حرفًا.",
+  "All": "الكل",
+  "Upcoming": "القادمة",
+  "Finished": "المنتهية",
+  "My matches": "مواجهاتي",
+  "All rounds": "كل الجولات"
 }

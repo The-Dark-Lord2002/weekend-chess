@@ -335,7 +335,7 @@ export function Play({
                   <bdi dir="ltr">{g.result}</bdi> · {t(g.reason)}
                 </b>
                 <button className="link" onClick={next}>
-                  {duel ? t("History") : t("Schedule")} <ChevronRight />
+                  {duel ? t("History") : t("Match map")} <ChevronRight />
                 </button>
               </div>
             ) : !mine ? (

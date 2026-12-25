@@ -26,7 +26,7 @@ import {
   onMove,
   winner,
 } from "./competition";
-import { standings, roundDate } from "./league";
+import { standings } from "./league";
 
 import { useLanguage } from "./Language";
 function clockName(t, c) {
@@ -561,119 +561,55 @@ export function Bracket({ l, who, openGame, short }) {
     </>
   );
 }
-export function Fixtures({ l, me, who, openGame }) {
-  const { t, language } = useLanguage();
-  const [mine, filter] = useState(false);
-  const rounds = new Map();
-  for (const g of l.games) {
-    if (mine && ![g.white, g.black].includes(me)) continue;
-    if (!rounds.has(g.round)) rounds.set(g.round, []);
-    rounds.get(g.round).push(g);
-  }
-  const stages = new Map(l.playoffs?.map((s) => [s.round, s]));
-  const roundRobin =
-    !l.duel && (!l.format || ["single", "return"].includes(l.format));
-  const list = Array.from(rounds);
-  if (!roundRobin) list.reverse();
+export function DuelHistory({ l, me, who, openGame }) {
+  const { t } = useLanguage();
   return (
     <>
-      {!l.duel && me && (
-        <div className="choices filter">
-          <button aria-pressed={!mine} onClick={() => filter(false)}>
-            {t("All games")}
-          </button>
-          <button aria-pressed={mine} onClick={() => filter(true)}>
-            {t("My games")}
-          </button>
-        </div>
-      )}
-      {!list.length && <p>{t("No games yet.")}</p>}
+      <div className="duelIntro">
+        <h2>{t("Duel history")}</h2>
+        <p>
+          {t("{n} of {total} played", {
+            n: l.games.filter((g) => g.result).length,
+            total: l.games.length,
+          })}{" "}
+          · {t("Pick any match to play or watch.")}
+        </p>
+      </div>
       <div className="schedule">
-        {list.map(([round, games]) => {
-          const stage = stages.get(round);
-          const single = l.duel || l.format === "arena";
-          const bye = l.byes?.find((b) => b.round === round)?.id;
-          const absentees =
-            roundRobin && !mine
-              ? l.players.filter(
-                  (p) =>
-                    !games.some((g) => g.white === p.id || g.black === p.id),
-                )
-              : [];
+        {[...l.games].reverse().map((g) => {
+          const turn = !g.result && g[onMove(g)] === me;
           return (
-            <section className="card" key={round}>
+            <section className="card" key={g.id}>
               <div className="row cardHead">
-                <h3>
-                  {stage
-                    ? stageLabel(t, stage.remaining)
-                    : t(single ? "Game {n}" : "Round {n}", { n: round })}
-                </h3>
-                <span className="muted">
-                  {single
-                    ? t(games[0].reason || "In progress")
-                    : roundRobin
-                      ? roundDate(l, round, language)
-                      : t("{n} of {total} played", {
-                          n: games.filter((g) => g.result).length,
-                          total: games.length,
-                        })}
-                </span>
+                <h3>{t("Game {n}", { n: g.round })}</h3>
+                <span className="muted">{t(g.reason || "In progress")}</span>
               </div>
-              {games.map((g) => {
-                const turn = !g.result && g[onMove(g)] === me;
-                return (
-                  <button
-                    className={"fixture " + (turn ? "myturn" : "")}
-                    key={g.id}
-                    onClick={() => openGame(g)}
-                  >
-                    <span>
-                      <i className="stone" />
-                      {who(g.white).name}
-                      {g.white === me ? " " + t("(you)") : ""}
-                    </span>
-                    <strong>
-                      {g.group != null && (
-                        <small>{String.fromCharCode(65 + g.group)} · </small>
-                      )}
-                      {g.result ||
-                        (g.ready
-                          ? t("Ready")
-                          : g.clock || g.moves.length
-                            ? turn
-                              ? t("Move")
-                              : t("Live")
-                            : g.replayOf
-                              ? t("Replay")
-                              : t("vs"))}
-                    </strong>
-                    <span>
-                      <i className="stone black" />
-                      {who(g.black).name}
-                      {g.black === me ? " " + t("(you)") : ""}
-                    </span>
-                    <ChevronRight />
-                  </button>
-                );
-              })}
-              {absentees.map((p) => (
-                <p key={p.id} className="foot">
-                  {t("Bye")} · {p.name}
-                </p>
-              ))}
-              {bye && (
-                <p className="foot">
-                  {t("Bye · {name} gets a win’s points", {
-                    name: who(bye).name,
-                  })}
-                </p>
-              )}
-              {stage?.automatic.length > 0 && (
-                <p className="foot">
-                  {t("Byes")} ·{" "}
-                  {stage.automatic.map((id) => who(id).name).join(", ")}
-                </p>
-              )}
+              <button
+                className={"fixture " + (turn ? "myturn" : "")}
+                onClick={() => openGame(g)}
+              >
+                <span>
+                  <i className="stone" />
+                  {who(g.white).name}
+                  {g.white === me ? " " + t("(you)") : ""}
+                </span>
+                <strong>
+                  {g.result ||
+                    (g.ready
+                      ? t("Ready")
+                      : g.clock || g.moves.length
+                        ? turn
+                          ? t("Move")
+                          : t("Live")
+                        : t("vs"))}
+                </strong>
+                <span>
+                  <i className="stone black" />
+                  {who(g.black).name}
+                  {g.black === me ? " " + t("(you)") : ""}
+                </span>
+                <ChevronRight />
+              </button>
             </section>
           );
         })}

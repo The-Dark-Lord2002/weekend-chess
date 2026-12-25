@@ -138,7 +138,6 @@
   "Latest position": "Position actuelle",
   "Return to latest position": "Revenir à la position actuelle",
   "History": "Historique",
-  "Schedule": "Calendrier",
   "Watching this game": "En observation",
   "Get ready…": "Préparez-vous…",
   "Check in below the board": "Confirmez sous l’échiquier",
@@ -199,7 +198,6 @@
   "My seat": "Ma place",
   "Reconnecting…": "Reconnexion…",
   "Duel history": "Historique des duels",
-  "Fixtures": "Rencontres",
   "Pick any match to play or watch.": "Choisissez une partie à jouer ou à regarder.",
   "Dates are suggestions.": "Dates indicatives.",
   "Game {n} of {total}": "Partie {n} sur {total}",
@@ -332,5 +330,10 @@
   "Invalid move.": "Coup illégal.",
   "Unknown action.": "Requête non valide.",
   "Enter a name between 1 and 22 characters.": "Saisissez un nom de 1 à 22 caractères.",
-  "Enter a name between 1 and 38 characters.": "Saisissez un nom de 1 à 38 caractères."
+  "Enter a name between 1 and 38 characters.": "Saisissez un nom de 1 à 38 caractères.",
+  "All": "Toutes",
+  "Upcoming": "À venir",
+  "Finished": "Terminées",
+  "My matches": "Mes parties",
+  "All rounds": "Toutes les rondes"
 }

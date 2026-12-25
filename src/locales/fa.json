@@ -138,7 +138,6 @@
   "Latest position": "موقعیت فعلی",
   "Return to latest position": "بازگشت به موقعیت فعلی",
   "History": "تاریخچه",
-  "Schedule": "برنامه",
   "Watching this game": "در حال تماشا",
   "Get ready…": "آماده شوید…",
   "Check in below the board": "زیر صفحه اعلام آمادگی کنید",
@@ -199,7 +198,6 @@
   "My seat": "جایگاه من",
   "Reconnecting…": "اتصال مجدد…",
   "Duel history": "تاریخچه بازی‌های دونفره",
-  "Fixtures": "مسابقات",
   "Pick any match to play or watch.": "برای بازی یا تماشا یک مسابقه را انتخاب کنید.",
   "Dates are suggestions.": "تاریخ‌ها پیشنهادی‌اند.",
   "Game {n} of {total}": "بازی {n} از {total}",
@@ -332,5 +330,10 @@
   "Invalid move.": "حرکت غیرمجاز است.",
   "Unknown action.": "درخواست نامعتبر است.",
   "Enter a name between 1 and 22 characters.": "نامی با ۱ تا 22 کاراکتر وارد کنید.",
-  "Enter a name between 1 and 38 characters.": "نامی با ۱ تا 38 کاراکتر وارد کنید."
+  "Enter a name between 1 and 38 characters.": "نامی با ۱ تا 38 کاراکتر وارد کنید.",
+  "All": "همه",
+  "Upcoming": "پیش رو",
+  "Finished": "تمام‌شده",
+  "My matches": "مسابقات من",
+  "All rounds": "همه دورها"
 }

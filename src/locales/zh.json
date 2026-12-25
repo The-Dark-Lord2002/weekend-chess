@@ -138,7 +138,6 @@
   "Latest position": "当前局面",
   "Return to latest position": "返回当前局面",
   "History": "历史",
-  "Schedule": "赛程",
   "Watching this game": "正在观战",
   "Get ready…": "请准备…",
   "Check in below the board": "请在棋盘下方确认准备",
@@ -199,7 +198,6 @@
   "My seat": "我的席位",
   "Reconnecting…": "正在重连…",
   "Duel history": "对战历史",
-  "Fixtures": "对阵表",
   "Pick any match to play or watch.": "选择对局参赛或观战。",
   "Dates are suggestions.": "日期仅供参考。",
   "Game {n} of {total}": "第 {n}/{total} 局",
@@ -332,5 +330,10 @@
   "Invalid move.": "不合法的走法。",
   "Unknown action.": "无效请求。",
   "Enter a name between 1 and 22 characters.": "请输入 1 至 22 个字符的名字。",
-  "Enter a name between 1 and 38 characters.": "请输入 1 至 38 个字符的名字。"
+  "Enter a name between 1 and 38 characters.": "请输入 1 至 38 个字符的名字。",
+  "All": "全部",
+  "Upcoming": "未开始",
+  "Finished": "已结束",
+  "My matches": "我的比赛",
+  "All rounds": "全部轮次"
 }

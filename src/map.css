@@ -15,17 +15,98 @@
   gap: 8px;
   min-height: 62px;
 }
-.liveOnly {
-  background: var(--soft);
+.mineToggle {
+  border: 1px solid #bfd4c2;
   color: var(--primary);
-  border-radius: 20px;
-  padding: 8px 13px;
+  border-radius: 10px;
+  padding: 8px 12px;
   font-size: 0.9rem;
   gap: 6px;
 }
-.liveOnly[aria-pressed="true"]:not(:disabled) {
+.mineToggle:hover {
+  background: #edf5ee;
+}
+.mineToggle[aria-pressed="true"]:not(:disabled) {
   background: var(--primary);
+  border-color: var(--primary);
   color: white;
+}
+.mapTabs {
+  display: flex;
+  gap: 6px;
+  padding: 14px 18px 12px;
+  flex-wrap: wrap;
+}
+.mapTabs button {
+  flex: 1 1 auto;
+  font-size: 0.92rem;
+  min-height: 40px;
+  color: #475e50;
+  padding: 6px 9px;
+  gap: 6px;
+  border-radius: 10px;
+}
+.mapTabs button span {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.825rem;
+  background: #edf2eb;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.mapTabs button:hover:not(:disabled) {
+  background: #f2f6ef;
+}
+.mapTabs button[aria-pressed="true"]:not(:disabled) {
+  color: #0a5737;
+  background: #dff0df;
+}
+.mapTabs button[aria-pressed="true"] span {
+  background: white;
+}
+.mapTabs .lucide {
+  height: 16px;
+  width: 16px;
+  color: #0f774c;
+}
+.dateNote {
+  color: var(--sub);
+  margin: -6px 19px 14px;
+  font-size: 0.875rem;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.dateNote svg,
+.roundDate svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.roundBlock h4,
+.roundBlock h4 > span {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.roundBlock h4 > span,
+.roundDate {
+  display: inline-flex;
+  align-items: center;
+}
+.roundDate {
+  font-size: 0.875rem;
+  font-weight: 550;
+  gap: 5px;
+}
+.roundBlock .roundBye {
+  font-size: 0.92rem;
+  padding: 12px 19px;
+}
+.mapPair.myturn {
+  border-left: 0;
+  box-shadow: inset 3px 0 var(--primary);
+}
+.mapPair.myturn .mapWatch {
+  font-weight: 800;
 }
 .mapFilters {
   display: grid;
@@ -245,5 +326,42 @@
   .mapFilters {
     padding: 6px 12px 12px;
     gap: 9px;
+  }
+}
+
+@media (max-width: 600px) {
+  .mapTabs {
+    padding: 10px 12px;
+    gap: 4px;
+  }
+  .mapTabs button {
+    padding-inline: 6px;
+    font-size: 0.875rem;
+  }
+  .roundBlock h4 {
+    padding-inline: 12px;
+  }
+  .dateNote {
+    margin-inline: 12px;
+  }
+}
+@media (max-width: 500px) {
+  .mapTabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mineToggle {
+    padding-inline: 9px;
+  }
+  .mapCenter small,
+  .mapWatch {
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+  }
+  .roundBlock h4 small {
+    font-size: 0.81rem;
+  }
+  .roundBlock h4 > span {
+    gap: 4px 8px;
   }
 }

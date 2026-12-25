@@ -138,7 +138,6 @@
   "Latest position": "ताज़ा स्थिति",
   "Return to latest position": "ताज़ा स्थिति में लौटें",
   "History": "इतिहास",
-  "Schedule": "कार्यक्रम",
   "Watching this game": "बाज़ी देख रहे हैं",
   "Get ready…": "तैयार रहें…",
   "Check in below the board": "बिसात के नीचे तैयार दबाएँ",
@@ -199,7 +198,6 @@
   "My seat": "मेरी सीट",
   "Reconnecting…": "फिर जुड़ रहे हैं…",
   "Duel history": "मुक़ाबलों का इतिहास",
-  "Fixtures": "मुक़ाबले",
   "Pick any match to play or watch.": "खेलने या देखने के लिए बाज़ी चुनें।",
   "Dates are suggestions.": "तारीखें सुझाई गई हैं।",
   "Game {n} of {total}": "बाज़ी {n}/{total}",
@@ -332,5 +330,10 @@
   "Invalid move.": "अवैध चाल।",
   "Unknown action.": "अमान्य अनुरोध।",
   "Enter a name between 1 and 22 characters.": "नाम 1 से 22 अक्षर का हो।",
-  "Enter a name between 1 and 38 characters.": "नाम 1 से 38 अक्षर का हो।"
+  "Enter a name between 1 and 38 characters.": "नाम 1 से 38 अक्षर का हो।",
+  "All": "सभी",
+  "Upcoming": "आगामी",
+  "Finished": "समाप्त",
+  "My matches": "मेरे मैच",
+  "All rounds": "सभी राउंड"
 }

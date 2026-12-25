@@ -28,7 +28,7 @@ import {
   Setup,
   Arena,
   EventInfo,
-  Fixtures,
+  DuelHistory,
   Bracket,
   eventSummary,
   useTime,
@@ -64,7 +64,12 @@ const nav = [
   ["Play", Swords],
   ["Match map", Network],
   ["Standings", ChartNoAxesColumn],
-  ["Schedule", CalendarDays],
+];
+
+const duelNav = [
+  ["Play", Swords],
+  ["Standings", ChartNoAxesColumn],
+  ["History", History],
 ];
 
 function Modal({ title, close, children }) {
@@ -526,7 +531,7 @@ function App() {
               <Swords />
               {t("Head to head")}
             </h3>
-            <button className="link" onClick={() => setPage("Schedule")}>
+            <button className="link" onClick={() => setPage("History")}>
               {t("History")}
             </button>
           </div>
@@ -676,25 +681,17 @@ function App() {
               </button>
               {!lobby && (
                 <nav aria-label={t("Game")}>
-                  {nav
-                    .filter(([item]) => !duel || item !== "Match map")
-                    .map(([title, Icon]) => (
-                      <button
-                        key={title}
-                        className={page === title ? "active" : ""}
-                        aria-current={page === title ? "page" : undefined}
-                        onClick={() => setPage(title)}
-                      >
-                        <Icon />
-                        {t(
-                          duel
-                            ? { Standings: "Score", Schedule: "History" }[
-                                title
-                              ] || title
-                            : title,
-                        )}
-                      </button>
-                    ))}
+                  {(duel ? duelNav : nav).map(([title, Icon]) => (
+                    <button
+                      key={title}
+                      className={page === title ? "active" : ""}
+                      aria-current={page === title ? "page" : undefined}
+                      onClick={() => setPage(title)}
+                    >
+                      <Icon />
+                      {t(duel && title === "Standings" ? "Score" : title)}
+                    </button>
+                  ))}
                 </nav>
               )}
               <div className="roomLinks line">
@@ -784,23 +781,6 @@ function App() {
                   {t("Retry")}
                 </button>
               </p>
-            )}
-            {!isDemo && !lobby && page === "Schedule" && (
-              <div className="scheduleIntro">
-                <h2>{duel ? t("Duel history") : t("Fixtures")}</h2>
-                <p>
-                  {t("{n} of {total} played", {
-                    n: completed,
-                    total: league.games.length,
-                  })}{" "}
-                  · {t("Pick any match to play or watch.")}{" "}
-                  {!duel &&
-                    !arena &&
-                    (!league.format ||
-                      ["single", "return"].includes(league.format)) &&
-                    t("Dates are suggestions.")}
-                </p>
-              </div>
             )}
             {duel && done && (
               <section className="victory duelEnd">
@@ -1062,7 +1042,11 @@ function App() {
                   blocked={busy || (!isDemo && !online)}
                   standings={table(true)}
                   duel={duel}
-                  next={() => setPage("Schedule")}
+                  next={() => {
+                    if (!duel)
+                      setMapFilter((filter) => ({ ...filter, status: "all" }));
+                    setPage(duel ? "History" : "Match map");
+                  }}
                 />
                 {host &&
                   !duel &&
@@ -1087,7 +1071,7 @@ function App() {
             ) : page === "Standings" ? (
               table()
             ) : (
-              <Fixtures
+              <DuelHistory
                 key={league.code}
                 l={league}
                 me={me}

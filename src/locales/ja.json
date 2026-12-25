@@ -138,7 +138,6 @@
   "Latest position": "最新局面",
   "Return to latest position": "最新局面に戻る",
   "History": "履歴",
-  "Schedule": "日程",
   "Watching this game": "観戦中",
   "Get ready…": "まもなく開始…",
   "Check in below the board": "盤の下で準備完了を押してください",
@@ -199,7 +198,6 @@
   "My seat": "自分の席",
   "Reconnecting…": "再接続中…",
   "Duel history": "対戦履歴",
-  "Fixtures": "対戦表",
   "Pick any match to play or watch.": "対局を選んで参加または観戦できます。",
   "Dates are suggestions.": "日付は目安です。",
   "Game {n} of {total}": "全{total}局中第{n}局",
@@ -332,5 +330,10 @@
   "Invalid move.": "指せない手です。",
   "Unknown action.": "無効なリクエストです。",
   "Enter a name between 1 and 22 characters.": "名前は1～22文字で入力してください。",
-  "Enter a name between 1 and 38 characters.": "名前は1～38文字で入力してください。"
+  "Enter a name between 1 and 38 characters.": "名前は1～38文字で入力してください。",
+  "All": "すべて",
+  "Upcoming": "開始前",
+  "Finished": "終了",
+  "My matches": "自分の対局",
+  "All rounds": "全ラウンド"
 }
