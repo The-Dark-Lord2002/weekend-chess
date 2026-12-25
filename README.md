@@ -10,6 +10,13 @@ New duels and leagues expire one hour after creation if the host is still the on
 
 For a duel, select **Create game** and **1 vs 1 duel**, choose your color or leave it random and share the invitation with one friend. The board opens when your friend joins. An accepted rematch swaps colors and keeps the match history. Duel results never affect league points.
 
+## Learn and play
+
+- [Learn chess](https://weekend-chess-club.silkymaple1024.chatgpt.site/#learn) by moving each piece, trying special moves and solving a checkmate puzzle.
+- [Explore four openings](https://weekend-chess-club.silkymaple1024.chatgpt.site/#learn/openings) one move at a time. Try the Italian Game and Queen’s Gambit as White, or the Sicilian Defense and King’s Indian Defense as Black.
+- [Compare tournament formats](https://weekend-chess-club.silkymaple1024.chatgpt.site/#learn/formats) for your group size and learn how clocks and scoring work.
+- [Use the site guide](https://weekend-chess-club.silkymaple1024.chatgpt.site/#guide) to create a room, invite friends, play, watch other boards and share results.
+
 ## Set up a club event
 
 1. Select **Create game**, then **Tournament** and choose the format and capacity, up to 32 players including the organizer. Try **Swiss**, **30 players**, **6 rounds** and **Rapid 10+0** for a university event. This schedules 90 games across 15 boards. Budget at least two hours plus check-in and breaks.

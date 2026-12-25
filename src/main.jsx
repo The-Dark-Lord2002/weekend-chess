@@ -51,6 +51,7 @@ import "./home.css";
 import "./map.css";
 import "./languages.css";
 import "./awards.css";
+import "./guides.css";
 
 const prefix = "wc2:";
 const get = (key) => JSON.parse(localStorage.getItem(prefix + key) || "null");
@@ -70,10 +71,16 @@ const demo = () => get("demo") || demoLeague();
 const home = location.origin + location.pathname;
 if (recovery || inviteCode || (hash.has("room") && !saved()[initialCode]))
   history.replaceState(null, "", location.pathname);
-const publicPage = () => {
-  if (location.hash === "#privacy") return "privacy";
-  return location.hash === "#about" ? "about" : "home";
-};
+const publicPages = new Map([
+  ["", "home"],
+  ["#about", "about"],
+  ["#privacy", "privacy"],
+  ["#learn", "learn"],
+  ["#learn/openings", "learn"],
+  ["#learn/formats", "learn"],
+  ["#guide", "guide"],
+]);
+const publicPage = () => publicPages.get(location.hash) || "home";
 const nav = [
   ["Play", Swords],
   ["Match map", Network],
@@ -331,13 +338,18 @@ function App() {
     document.title =
       landing === "about" || landing === "privacy"
         ? t("About Weekend Chess")
-        : "Weekend Chess · " + t("Play chess with friends");
+        : "Weekend Chess · " +
+          (landing === "learn"
+            ? t("Learn chess")
+            : landing === "guide"
+              ? t("Site guide")
+              : t("Play chess with friends"));
   }, [landing, t]);
   useEffect(() => {
     const navigate = () => {
       // Only public pages can switch in place. Room links must go through
       // the startup logic that consumes and clears invitation or seat keys.
-      if (!landing || !["", "#about", "#privacy"].includes(location.hash)) {
+      if (!landing || !publicPages.has(location.hash)) {
         location.reload();
         return;
       }
@@ -756,12 +768,7 @@ function App() {
   return (
     <>
       {landing ? (
-        <Landing
-          about={landing === "about" || landing === "privacy"}
-          privacy={landing === "privacy"}
-          show={show}
-          practice={() => leaveRoom(true)}
-        >
+        <Landing page={landing} show={show} practice={() => leaveRoom(true)}>
           {returnError && (
             <div role="alert" className="homeWrap">
               <p className="message">

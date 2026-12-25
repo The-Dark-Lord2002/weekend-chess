@@ -34,7 +34,7 @@ function clockName(t, c) {
   const key = c.daily ? t("{time} per move", { time: t(c.key) }) : c.key;
   return t(c.label) + " · " + key;
 }
-function description(t, format, n, rounds, duration) {
+export function description(t, format, n, rounds, duration) {
   if (format === "arena")
     return t(
       "{n} min. Play as often as you like. Only games finished in time count.",

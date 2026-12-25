@@ -1,8 +1,12 @@
 import { LanguagePicker, useLanguage } from "./Language";
 import React from "react";
 import { Piece } from "./art";
+import { Learn } from "./Learn";
+import { SiteGuide } from "./SiteGuide";
 import {
   ArrowUpRight,
+  BookOpen,
+  Compass,
   History,
   Info,
   ChevronRight,
@@ -30,7 +34,9 @@ export function Brand() {
 
 const portfolio = "https://the-dark-lord2002.github.io/Portfolio/";
 
-export function Landing({ about, privacy, show, children, practice }) {
+export function Landing({ page, show, children, practice }) {
+  const privacy = page === "privacy";
+  const about = page === "about" || privacy;
   const { t } = useLanguage();
   const jump = () =>
     document.getElementById("how").scrollIntoView({
@@ -45,8 +51,24 @@ export function Landing({ about, privacy, show, children, practice }) {
           <a className="brand" href="#" aria-label={t("Weekend Chess home")}>
             <Brand />
           </a>
+          <div className="learnLinks">
+            <a
+              href="#learn"
+              aria-current={page === "learn" ? "page" : undefined}
+            >
+              <BookOpen aria-hidden="true" />
+              {t("Learn chess")}
+            </a>
+            <a
+              href="#guide"
+              aria-current={page === "guide" ? "page" : undefined}
+            >
+              <Compass aria-hidden="true" />
+              {t("Site guide")}
+            </a>
+          </div>
           <div className="homeLinks line">
-            {!about && (
+            {page === "home" && (
               <button className="howLink" onClick={jump}>
                 {t("How it works")}
               </button>
@@ -77,7 +99,11 @@ export function Landing({ about, privacy, show, children, practice }) {
       </header>
       <main tabIndex={-1}>
         {children}
-        {about ? (
+        {page === "learn" ? (
+          <Learn practice={practice} />
+        ) : page === "guide" ? (
+          <SiteGuide practice={practice} show={show} />
+        ) : about ? (
           <About show={show} privacy={privacy} />
         ) : (
           <Welcome show={show} practice={practice} />
