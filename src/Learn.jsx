@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import {
-  ArrowRight,
   BookOpen,
+  Monitor,
   Check,
   ChevronRight,
   Flag,
@@ -9,7 +9,6 @@ import {
   Timer,
   Trophy,
 } from "lucide-react";
-import { jumpTo } from "./SiteGuide";
 import { Piece } from "./art";
 import { useLanguage } from "./Language";
 import { Chess } from "chess.js";
@@ -396,7 +395,7 @@ function Openings() {
       className="homeWrap lessonGrid openingSection"
     >
       <div className="lessonIntro">
-        <h2>{t("Common openings")}</h2>
+        <h1>{t("Common openings")}</h1>
         <p>
           {t(
             "Choose a line and step through the moves. These are examples. If your opponent plays differently, check what they threaten.",
@@ -514,7 +513,7 @@ function Competitions() {
     >
       <div>
         <Trophy aria-hidden="true" />
-        <h2>{t("Tournament formats")}</h2>
+        <h1>{t("Tournament formats")}</h1>
         <p>
           {t(
             "Change the player count to compare schedules. The examples use the default settings.",
@@ -607,7 +606,7 @@ function Scoring() {
     >
       <div>
         <Flag aria-hidden="true" />
-        <h2>{t("Scoring")}</h2>
+        <h1>{t("Scoring")}</h1>
         <p>
           {t(
             "In points events the highest score wins. In a knockout, winning the final decides the champion.",
@@ -665,39 +664,53 @@ function Scoring() {
   );
 }
 
-export function Learn({ practice }) {
+export function Learn({ page, practice }) {
   const { t } = useLanguage();
-  React.useLayoutEffect(() => {
-    if (location.hash === "#learn/openings") jumpTo("openings");
-    if (location.hash === "#learn/formats") jumpTo("formats");
-  }, []);
+  const topics = [
+    ["learn", t("Pieces & rules")],
+    ["learn/openings", t("Openings")],
+    ["learn/formats", t("Tournaments")],
+    ["learn/timing", t("Scoring & clocks")],
+  ];
   return (
     <article className="resources">
-      <div className="homeWrap lessonJumps">
-        <button onClick={() => jumpTo("rules")}>{t("The rules")}</button>
-        <button onClick={() => jumpTo("openings")}>
-          {t("Common openings")}
-        </button>
-        <button onClick={() => jumpTo("formats")}>
-          {t("Tournament formats")}
-        </button>
-        <button onClick={() => jumpTo("timing")}>
-          {t("Scoring")} · {t("Time control")}
-        </button>
+      <div
+        className="homeWrap lessonJumps"
+        role="navigation"
+        aria-label={t("Learn chess")}
+      >
+        {topics.map(([id, label]) => (
+          <a
+            key={id}
+            href={"#" + id}
+            aria-current={page === id ? "page" : undefined}
+          >
+            {label}
+          </a>
+        ))}
       </div>
-      <Lessons />
-      <Rules />
-      <Openings />
-      <Competitions />
-      <Scoring />
+      {/* Retain lesson progress and the chosen group size across topic changes. */}
+      <div hidden={page !== "learn"}>
+        <Lessons />
+        <Rules />
+      </div>
+      <div hidden={page !== "learn/openings"}>
+        <Openings />
+      </div>
+      <div hidden={page !== "learn/formats"}>
+        <Competitions />
+      </div>
+      <div hidden={page !== "learn/timing"}>
+        <Scoring />
+      </div>
       <div className="homeWrap guideEnd">
         <button className="primary" onClick={practice}>
-          <BookOpen />
+          <Monitor />
           {t("Practice on this device")}
         </button>
         <a href="#guide">
+          <BookOpen />
           {t("Site guide")}
-          <ArrowRight className="forwardArrow" />
         </a>
       </div>
     </article>

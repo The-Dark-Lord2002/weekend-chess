@@ -1,6 +1,6 @@
 import { LanguagePicker, useLanguage } from "./Language";
 import React from "react";
-import { Piece } from "./art";
+import { Avatar, Piece } from "./art";
 import { Learn } from "./Learn";
 import { SiteGuide } from "./SiteGuide";
 import {
@@ -11,6 +11,8 @@ import {
   Info,
   ChevronRight,
   House,
+  Menu,
+  X,
   KeyRound,
   Link2,
   LockKeyhole,
@@ -27,7 +29,7 @@ export function Brand() {
   return (
     <>
       <img src="./rook.svg" alt="" />
-      Weekend Chess
+      <span>Weekend Chess</span>
     </>
   );
 }
@@ -38,69 +40,108 @@ export function Landing({ page, show, children, practice }) {
   const privacy = page === "privacy";
   const about = page === "about" || privacy;
   const { t } = useLanguage();
-  const jump = () =>
-    document.getElementById("how").scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
-    });
+  const [menu, setMenu] = React.useState(false);
+  const menuButton = React.useRef(null);
+  const header = React.useRef(null);
+  React.useEffect(() => {
+    if (!menu) return;
+    function dismiss(event) {
+      if (!header.current.contains(event.target)) setMenu(false);
+    }
+    function escape(event) {
+      if (event.key === "Escape") {
+        setMenu(false);
+        menuButton.current.focus();
+      }
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [menu]);
   return (
     <div className="landing">
-      <header>
-        <div className="homeWrap row">
-          <a className="brand" href="#" aria-label={t("Weekend Chess home")}>
-            <Brand />
-          </a>
-          <div className="learnLinks">
-            <a
-              href="#learn"
-              aria-current={page === "learn" ? "page" : undefined}
-            >
-              <BookOpen aria-hidden="true" />
-              {t("Learn chess")}
+      <header
+        ref={header}
+        onClick={(event) => {
+          if (!menuButton.current.contains(event.target)) setMenu(false);
+        }}
+      >
+        <div className={"homeWrap row" + (page === "home" ? "" : " hasHome")}>
+          <div className="line brandGroup">
+            <a className="brand" href="#" aria-label={t("Weekend Chess home")}>
+              <Brand />
             </a>
-            <a
-              href="#guide"
-              aria-current={page === "guide" ? "page" : undefined}
-            >
-              <Compass aria-hidden="true" />
-              {t("Site guide")}
-            </a>
+            {page !== "home" && (
+              <a className="homeAction" href="#" aria-label={t("Home")}>
+                <House aria-hidden="true" />
+                <span>{t("Home")}</span>
+              </a>
+            )}
           </div>
           <div className="homeLinks line">
-            {page === "home" && (
-              <button className="howLink" onClick={jump}>
-                {t("How it works")}
-              </button>
-            )}
-            <a
-              className="aboutLink"
-              href={about ? "#" : "#about"}
-              aria-label={about ? t("Home") : t("About")}
-            >
-              {about ? (
-                <House aria-hidden="true" />
-              ) : (
-                <Info aria-hidden="true" />
-              )}
-              <span>{about ? t("Home") : t("About")}</span>
-            </a>
             <LanguagePicker />
             <button
               className="outline"
               aria-label={t("My games")}
+              title={t("My games")}
               onClick={() => show("My games")}
             >
               <History />
               <span>{t("My games")}</span>
             </button>
           </div>
+          <div className="publicMenu">
+            <button
+              className="menuButton"
+              ref={menuButton}
+              aria-label={t("Menu")}
+              aria-expanded={menu}
+              aria-controls="pageLinks"
+              onClick={() => setMenu(!menu)}
+            >
+              {menu ? <X /> : <Menu />}
+            </button>
+            <div
+              className="learnLinks"
+              id="pageLinks"
+              role="navigation"
+              data-open={menu}
+            >
+              <a
+                href="#learn"
+                aria-current={page.startsWith("learn") ? "page" : undefined}
+              >
+                <BookOpen aria-hidden="true" />
+                {t("Learn chess")}
+              </a>
+              <a
+                href="#guide"
+                aria-current={page === "guide" ? "page" : undefined}
+              >
+                <Compass aria-hidden="true" />
+                {t("Site guide")}
+              </a>
+              <a
+                className="aboutLink"
+                href="#about"
+                aria-current={about ? "page" : undefined}
+              >
+                <Info aria-hidden="true" />
+                {t("About")}
+              </a>
+            </div>
+          </div>
         </div>
       </header>
       <main tabIndex={-1}>
         {children}
-        {page === "learn" ? (
-          <Learn practice={practice} />
+        {page.startsWith("learn") ? (
+          <Learn page={page} practice={practice} />
         ) : page === "guide" ? (
           <SiteGuide practice={practice} show={show} />
         ) : about ? (
@@ -199,6 +240,14 @@ function Welcome({ show, practice }) {
               </p>
             </div>
           </div>
+          <div className="homeResources">
+            <a href="#learn">
+              <BookOpen /> {t("Learn chess")}
+            </a>
+            <a href="#guide">
+              <Compass /> {t("Site guide")}
+            </a>
+          </div>
         </div>
       </section>
     </>
@@ -265,7 +314,7 @@ function About({ show, privacy }) {
         </h3>
         <p>
           {t(
-            "Choose a nickname. No email, password or public profile is required. Players in your room can see your nickname, moves and results.",
+            "Choose a nickname. No email, password or public profile is required. Players in your room can see your nickname, avatar, moves and results.",
           )}
         </p>
         <h3>
@@ -348,12 +397,15 @@ export function MyGames({ seats, resume, busy, show }) {
           key={code}
           onClick={() => resume(code)}
         >
-          {l.duel
-            ? l.opponents?.length === 2
-              ? l.opponents.join(" " + t("vs") + " ")
-              : t("1 vs 1 duel")
-            : l.name}{" "}
-          · {l.player}
+          {l.avatar && <Avatar id={l.avatar} />}
+          <span>
+            {l.duel
+              ? l.opponents?.length === 2
+                ? l.opponents.join(" " + t("vs") + " ")
+                : t("1 vs 1 duel")
+              : l.name}{" "}
+            · {l.player}
+          </span>
         </button>
       ))}
     </>

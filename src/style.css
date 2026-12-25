@@ -1213,7 +1213,29 @@ td .line b,
 .speed .fields label {
   margin-bottom: 0;
 }
-.categories {
+.speedToggle {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 550;
+  background: #f8faf7;
+  border: 1px solid #d1dfd3;
+}
+.speedToggle svg {
+  color: var(--primary);
+}
+.speedToggle svg:last-child {
+  margin-inline-start: auto;
+}
+.speedToggle[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.categories:not([hidden]) {
+  margin-top: 8px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 7px;
@@ -1458,7 +1480,8 @@ td .line b,
     flex-wrap: wrap;
   }
   .ranks:not(.compact) .avatar {
-    display: none;
+    width: 23px;
+    height: 23px;
   }
   .ranks td,
   .ranks th {
@@ -1483,4 +1506,89 @@ td .line b,
   scrollbar-width: thin;
   padding-right: 6px;
   margin-bottom: 8px;
+}
+
+/* Seat identity, shared by host and guest forms. */
+.identity {
+  margin-bottom: 16px;
+}
+.identityRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px;
+}
+.identityRow label {
+  margin: 0;
+}
+.identityRow input {
+  min-width: 0;
+  min-height: 46px;
+}
+.avatarTrigger {
+  display: grid;
+  justify-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  gap: 6px;
+  padding-inline: 5px;
+  border-radius: 12px;
+}
+.avatarTrigger span,
+#avatarOptions button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  padding: 2px;
+}
+.avatarTrigger span {
+  border-color: #b7cfc0;
+}
+.identity .avatar {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.identity .lucide {
+  position: absolute;
+  bottom: -3px;
+  inset-inline-end: -4px;
+  width: 21px;
+  height: 21px;
+  border: 2px solid white;
+  padding: 3px;
+  stroke-width: 2.8;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--primary);
+}
+#avatarOptions:not([hidden]) {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  justify-items: center;
+  width: min(100%, 358px);
+  margin-inline: auto;
+  gap: 8px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  background: #f0f6ee;
+}
+#avatarOptions button {
+  width: min(100%, 50px);
+  height: auto;
+  aspect-ratio: 1;
+}
+#avatarOptions button:is(:hover, [aria-pressed="true"]),
+.avatarTrigger:is(:hover, [aria-expanded="true"]) span {
+  border-color: var(--primary);
+}
+@media (max-width: 395px) {
+  #avatarOptions:not([hidden]) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

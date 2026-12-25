@@ -25,6 +25,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { Avatar } from "./art";
+import { PlayerIdentity } from "./PlayerIdentity";
 import { Play } from "./play";
 import { demoLeague, standings, updateGame, weekend } from "./league";
 import {
@@ -76,8 +77,9 @@ const publicPages = new Map([
   ["#about", "about"],
   ["#privacy", "privacy"],
   ["#learn", "learn"],
-  ["#learn/openings", "learn"],
-  ["#learn/formats", "learn"],
+  ["#learn/openings", "learn/openings"],
+  ["#learn/formats", "learn/formats"],
+  ["#learn/timing", "learn/timing"],
   ["#guide", "guide"],
 ]);
 const publicPage = () => publicPages.get(location.hash) || "home";
@@ -274,12 +276,15 @@ function App() {
     }
     credentials.current = null;
     const { league: l } = res;
+    const player = l.players.find((p) => p.id === res.player);
+    if (player.avatar && data.type !== "resume") put("avatar", player.avatar);
     remember(l.code, {
       token,
       name: l.name,
       duel: !!l.duel,
       opponents: l.duel ? l.players.map((p) => p.name) : undefined,
-      player: l.players.find((p) => p.id === res.player).name,
+      player: player.name,
+      avatar: player.avatar,
     });
     sessionStorage.setItem(roomKey, l.code);
     active.current = l.code;
@@ -339,7 +344,7 @@ function App() {
       landing === "about" || landing === "privacy"
         ? t("About Weekend Chess")
         : "Weekend Chess · " +
-          (landing === "learn"
+          (landing?.startsWith("learn")
             ? t("Learn chess")
             : landing === "guide"
               ? t("Site guide")
@@ -547,7 +552,10 @@ function App() {
   }
   const who = (id) => league.players.find((p) => p.id === id);
   const avatar = (id) => (
-    <Avatar index={league.players.findIndex((p) => p.id === id)} />
+    <Avatar
+      id={who(id)?.avatar}
+      index={league.players.findIndex((p) => p.id === id)}
+    />
   );
   const awards = awardsReady(league);
   const scores = useMemo(() => standings(league), [league]);
@@ -815,7 +823,7 @@ function App() {
               <div className="roomLinks line">
                 <LanguagePicker />
                 <button
-                  className="plain"
+                  className="homeAction"
                   aria-label={t("Home")}
                   onClick={() => leaveRoom()}
                   disabled={busy}
@@ -823,9 +831,14 @@ function App() {
                   <House />
                   <span>{t("Home")}</span>
                 </button>
-                <button className="outline" onClick={() => show("My games")}>
+                <button
+                  className="outline"
+                  aria-label={t("My games")}
+                  title={t("My games")}
+                  onClick={() => show("My games")}
+                >
                   <History />
-                  {t("My games")}
+                  <span>{t("My games")}</span>
                 </button>
               </div>
             </div>
@@ -1104,14 +1117,15 @@ function App() {
                         <Check className="ready" />
                       </div>
                     ))}
-                    {Array.from(
-                      { length: league.capacity - league.players.length },
-                      (_, i) => (
-                        <div className="line member vacant" key={i}>
-                          <UserPlus />
-                          {t("Open seat")}
-                        </div>
-                      ),
+                    {early && (
+                      <div className="line member vacant">
+                        <UserPlus />
+                        {league.capacity - league.players.length === 1
+                          ? t("Open seat")
+                          : t("Open seats · {n}", {
+                              n: league.capacity - league.players.length,
+                            })}
+                      </div>
                     )}
                   </div>
                   {duel ? (
@@ -1291,7 +1305,7 @@ function App() {
           ) : modal === "My seat" ? (
             <>
               <h3>
-                {who(me)?.name} · {roomTitle}
+                {avatar(me)} {who(me)?.name} · {roomTitle}
               </h3>
               <p>
                 {t(
@@ -1463,17 +1477,7 @@ function App() {
                       />
                     </label>
                   )}
-                  <label>
-                    {t("Your display name")}
-                    <input
-                      required
-                      autoComplete="nickname"
-                      name="name"
-                      dir="auto"
-                      maxLength={22}
-                      placeholder={t("Your name")}
-                    />
-                  </label>
+                  <PlayerIdentity previous={get("avatar")} />
                 </>
               )}
               {modal !== "Start league" && (

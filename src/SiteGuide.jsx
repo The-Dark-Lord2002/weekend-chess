@@ -1,6 +1,6 @@
 import React from "react";
 import {
-  ArrowRight,
+  ChevronDown,
   BookOpen,
   ChevronRight,
   Crown,
@@ -14,17 +14,6 @@ import {
   Swords,
 } from "lucide-react";
 import { useLanguage } from "./Language";
-
-export function jumpTo(id) {
-  const section = document.getElementById(id);
-  section?.focus({ preventScroll: true });
-  section?.scrollIntoView?.({
-    behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-      ? "instant"
-      : "smooth",
-    block: "start",
-  });
-}
 
 function Path({ steps }) {
   const { t } = useLanguage();
@@ -53,13 +42,12 @@ export function SiteGuide({ practice, show }) {
     ["score", FileDown, t("Standings")],
     ["return", KeyRound, t("My games")],
   ];
+  const avatarTip = t(
+    "Enter a nickname and tap the avatar beside it to choose a portrait or animal. No account or photo is needed.",
+  );
   const content = [
     <>
-      <p>
-        {t(
-          "Choose a nickname. No email, password or public profile is required. Players in your room can see your nickname, moves and results.",
-        )}
-      </p>
+      <p>{avatarTip}</p>
       <Path steps={["Create game", "1 vs 1", "Create duel"]} />
       <p>
         {t(
@@ -106,6 +94,7 @@ export function SiteGuide({ practice, show }) {
           "Open the invitation or paste the link or 16-character code into Join game. Enter your display name and confirm. In a tournament, wait for the host to start.",
         )}
       </p>
+      <p>{avatarTip}</p>
       <button className="outline" onClick={() => show("Join game")}>
         <Link2 />
         {t("Join game")}
@@ -176,7 +165,7 @@ export function SiteGuide({ practice, show }) {
     <>
       <p>
         {t(
-          "This browser remembers you. Save your personal link to play from another device. Anyone with this link can play as you. Keep it private.",
+          "Home keeps your seat saved. Open My games to return. Your private link lets you play on another device. Keep it secret.",
         )}
       </p>
       <Path steps={["My seat", "Copy private link"]} />
@@ -185,10 +174,7 @@ export function SiteGuide({ practice, show }) {
           <History />
           {t("My games")}
         </button>
-        <a href="#privacy">
-          {t("How we remember your seat")}
-          <ArrowRight className="forwardArrow" />
-        </a>
+        <a href="#privacy">{t("How we remember your seat")}</a>
       </div>
     </>,
   ];
@@ -205,34 +191,21 @@ export function SiteGuide({ practice, show }) {
           <Monitor />
           {t("Practice")}
         </button>
-        <div className="topicLinks">
-          {topics.map(([id, Icon, label]) => (
-            <button key={id} onClick={() => jumpTo(id)}>
-              <Icon aria-hidden="true" />
-              {label}
-              <ChevronRight aria-hidden="true" className="forwardArrow" />
-            </button>
-          ))}
-        </div>
         <a href="#learn">
           <BookOpen />
           {t("Learn chess")}
         </a>
       </div>
       <div className="guideSteps">
-        {topics.map(([id, , label], i) => (
-          <section
-            key={id}
-            id={id}
-            tabIndex={-1}
-            aria-labelledby={id + "Title"}
-          >
-            <h2 id={id + "Title"}>
-              <span aria-hidden="true">{i + 1}</span>
+        {topics.map(([id, Icon, label], i) => (
+          <details key={id} id={id} open={i === 0}>
+            <summary>
+              <Icon aria-hidden="true" />
               {label}
-            </h2>
-            {content[i]}
-          </section>
+              <ChevronDown aria-hidden="true" />
+            </summary>
+            <div className="topicBody">{content[i]}</div>
+          </details>
         ))}
       </div>
     </article>

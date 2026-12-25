@@ -4,6 +4,10 @@
 
 The public home page lets you **Create game**, **Join game** with an invite link or code, or reopen a saved seat in **My games**. The home page never lists other players’ rooms. Choose **Practice** on the home page to play both sides on this device and explore the example season.
 
+When creating or joining a room, tap **Avatar** beside your display name. Choose from six illustrated portraits and six animals. No photo upload is needed. The room stores the avatar with your seat, and this browser suggests your last choice for your next game.
+
+**Home** returns you to the landing page without signing you out. Open **My games** to continue. Going home does not pause a running clock.
+
 Use the globe on the home page, invitation form or game screen to switch between English, Spanish, French, Portuguese, Simplified Chinese, Hindi, Arabic, Persian and Japanese. The site uses your browser languages until you choose a language. Your choice is saved in this browser and does not affect the other players.
 
 New duels and leagues expire one hour after creation if the host is still the only player. The server checks the deadline even if you close the page. A second player joining cancels the deadline. The rule does not retroactively close older rooms. Expiry blocks access and does not erase the database row.
@@ -14,7 +18,7 @@ For a duel, select **Create game** and **1 vs 1 duel**, choose your color or lea
 
 - [Learn chess](https://weekend-chess-club.silkymaple1024.chatgpt.site/#learn) by moving each piece, trying special moves and solving a checkmate puzzle.
 - [Explore four openings](https://weekend-chess-club.silkymaple1024.chatgpt.site/#learn/openings) one move at a time. Try the Italian Game and Queen’s Gambit as White, or the Sicilian Defense and King’s Indian Defense as Black.
-- [Compare tournament formats](https://weekend-chess-club.silkymaple1024.chatgpt.site/#learn/formats) for your group size and learn how clocks and scoring work.
+- [Compare tournament formats](https://weekend-chess-club.silkymaple1024.chatgpt.site/#learn/formats) for your group size and explore [scoring and clocks](https://weekend-chess-club.silkymaple1024.chatgpt.site/#learn/timing).
 - [Use the site guide](https://weekend-chess-club.silkymaple1024.chatgpt.site/#guide) to create a room, invite friends, play, watch other boards and share results.
 
 ## Set up a club event

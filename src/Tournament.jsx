@@ -12,6 +12,7 @@ import {
   Infinity as Unlimited,
   Users,
   ChevronRight,
+  ChevronDown,
   Check,
 } from "lucide-react";
 import {
@@ -80,15 +81,30 @@ const speeds = [...presets, ["Custom", ["custom"]], ["Untimed", ["off"]]];
 function TimePicker({ arena }) {
   const { t } = useLanguage();
   const [selected, select] = useState(arena ? "3+2" : "off");
+  const [expanded, expand] = useState(false);
+  const trigger = React.useRef(null);
   const active = speeds.findIndex(([, ...items]) =>
     items.some((t) => t[0] === selected),
   );
   const [name, ...options] = speeds[active];
+  const ActiveIcon = icons[active];
   const [, seconds, inc] = options.find(([k]) => k === selected);
   return (
     <fieldset className="speed">
       <legend>{t("Time control")}</legend>
-      <div className="categories">
+      <button
+        type="button"
+        className="speedToggle"
+        ref={trigger}
+        aria-expanded={expanded}
+        aria-controls="timeChoices"
+        onClick={() => expand(!expanded)}
+      >
+        <ActiveIcon aria-hidden="true" />
+        {t(name)}
+        <ChevronDown aria-hidden="true" />
+      </button>
+      <div id="timeChoices" className="categories" hidden={!expanded}>
         {speeds.map(([title, first], i) => {
           const Icon = icons[i];
           if (arena && ["Daily", "Untimed"].includes(title)) return null;
@@ -97,7 +113,11 @@ function TimePicker({ arena }) {
               type="button"
               key={title}
               aria-pressed={i === active}
-              onClick={() => select(first[0])}
+              onClick={() => {
+                if (active !== i) select(first[0]);
+                expand(false);
+                trigger.current.focus({ preventScroll: true });
+              }}
             >
               <Icon />
               {t(title)}

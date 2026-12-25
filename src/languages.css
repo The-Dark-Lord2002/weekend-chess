@@ -215,11 +215,9 @@ nav button {
 }
 @media (max-width: 1230px) {
   .roomLinks .languagePicker span,
-  .roomLinks .languagePicker svg:last-of-type,
-  .roomLinks .plain span {
+  .roomLinks .languagePicker svg:last-of-type {
     display: none;
   }
-  .roomLinks .plain,
   .roomLinks .languagePicker {
     padding-inline: 10px;
   }
@@ -268,9 +266,6 @@ nav button {
   }
 }
 @media (max-width: 710px) {
-  .howLink {
-    display: none;
-  }
   header .wrap nav {
     justify-content: space-evenly;
     gap: 0;
@@ -318,8 +313,7 @@ nav button {
     margin-top: 5px;
   }
   .languagePicker,
-  .roomLinks .languagePicker,
-  .roomLinks .plain {
+  .roomLinks .languagePicker {
     width: 38px;
     padding-inline: 0;
   }
@@ -368,9 +362,6 @@ nav button {
 @media (max-width: 390px) {
   .landing .brand {
     font-size: 0.88rem;
-  }
-  .roomLinks .plain {
-    display: none;
   }
   .heroButtons .primary svg,
   .heroButtons .outline svg {

@@ -1,6 +1,9 @@
-/* Public navigation */
+/* Keep Home and the game controls available even when help moves into a menu. */
 .learnLinks,
 .learnLinks a,
+.homeResources,
+.homeResources a,
+.menuButton,
 .resources a,
 .lessonControls,
 .lessonStatus,
@@ -12,15 +15,50 @@
   align-items: center;
   gap: 10px;
 }
+.landing header .homeWrap {
+  gap: 16px;
+}
+.brandGroup {
+  gap: clamp(14px, 2vw, 28px);
+}
+.homeLinks {
+  order: 3;
+  gap: 14px;
+}
+.landing .homeAction,
+.roomLinks .homeAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding-inline: 14px;
+  color: #15583b;
+  background: #e6f1e2;
+  font-weight: 700;
+  font-size: 0.96rem;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+.roomLinks .homeAction {
+  margin-inline-end: 8px;
+}
+.landing .homeAction:hover,
+.roomLinks .homeAction:hover {
+  background: #d7ebd2;
+  text-decoration: none;
+}
 .learnLinks {
-  gap: clamp(16px, 2.1vw, 36px);
+  gap: clamp(18px, 2.3vw, 36px);
 }
 .learnLinks a {
-  padding-block: 12px;
-  font-size: 0.96rem;
+  min-height: 44px;
+  color: #395947;
+  font-size: 1rem;
   font-weight: 650;
 }
 .learnLinks svg,
+.homeResources,
 .resources a {
   color: var(--primary);
 }
@@ -31,54 +69,145 @@
 .learnLinks a:hover {
   text-decoration: none;
 }
-.landing header .homeWrap {
-  gap: 12px;
+.menuButton,
+.homeResources {
+  display: none;
 }
-@media (max-width: 1220px) {
-  .homeLinks .howLink {
+@media (max-width: 1230px) {
+  .learnLinks svg {
     display: none;
   }
   .learnLinks {
-    gap: 14px;
+    gap: 18px;
+  }
+  .landing header .homeWrap {
+    width: 94%;
   }
   .homeLinks {
-    gap: 12px;
+    gap: 8px;
+  }
+  .homeLinks .languagePicker span,
+  .homeLinks .languagePicker svg:last-of-type {
+    display: none;
   }
 }
 @media (max-width: 1000px) {
   .landing header .homeWrap {
-    height: auto;
-    flex-wrap: wrap;
-    gap: 0;
-    padding-top: 12px;
-  }
-  .learnLinks {
-    order: 3;
-    flex-basis: 100%;
-    justify-content: center;
-    gap: 7vw;
-    margin-top: 7px;
-  }
-  .learnLinks a {
-    min-height: 44px;
-    text-align: center;
-    justify-content: center;
-  }
-}
-@media (max-width: 560px) {
-  .learnLinks a {
-    font-size: 0.9rem;
     gap: 6px;
-    flex: 1;
-  }
-  .learnLinks {
-    gap: 6px;
-  }
-  .learnLinks svg {
-    flex: none;
+    height: 72px;
   }
   .homeLinks {
+    order: 0;
+    margin-inline-start: auto;
+  }
+  .publicMenu {
+    position: relative;
+  }
+  .menuButton {
+    display: flex;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    color: var(--primary);
+  }
+  .menuButton svg {
+    width: 22px;
+    height: 22px;
+  }
+  .menuButton[aria-expanded="true"],
+  .menuButton:hover {
+    background: var(--soft);
+  }
+  .learnLinks {
+    display: none;
+    position: absolute;
+    inset-inline-end: 0;
+    top: calc(100% + 6px);
+    z-index: 20;
+    width: min(268px, 92vw);
+    padding: 8px;
+    background: white;
+    box-shadow: 0 12px 40px #18362120;
+    border: 1px solid var(--line);
+    border-radius: 16px;
     gap: 2px;
+  }
+  .learnLinks[data-open="true"] {
+    display: grid;
+  }
+  .learnLinks svg {
+    display: block;
+  }
+  .learnLinks a {
+    padding: 10px 12px;
+    border-radius: 9px;
+  }
+  .learnLinks a[aria-current],
+  .learnLinks a:hover {
+    box-shadow: none;
+    background: var(--soft);
+  }
+  .homeResources {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 32px;
+    gap: 12px 30px;
+    font-weight: 700;
+  }
+  .homeResources a {
+    min-height: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .landing header .homeWrap {
+    height: 66px;
+    gap: 2px;
+  }
+  .brandGroup {
+    gap: 10px;
+  }
+  .hasHome .brand span {
+    display: none;
+  }
+  .landing .homeAction,
+  .roomLinks .homeAction {
+    padding-inline: 10px;
+  }
+  .homeLinks {
+    gap: 3px;
+  }
+  .roomLinks .outline,
+  .landing .homeLinks .outline {
+    border: 0;
+    width: 40px;
+    height: 42px;
+    padding: 0;
+  }
+  .roomLinks .outline span,
+  .landing .homeLinks .outline span {
+    display: none;
+  }
+  .roomLinks .outline svg,
+  .landing .homeLinks .outline svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+  .roomLinks .homeAction {
+    margin-inline-end: 2px;
+  }
+  .roomLinks {
+    gap: 0;
+  }
+}
+@media (max-width: 425px) {
+  header .wrap .brand span {
+    display: none;
+  }
+  header .wrap .brand img {
+    display: block;
+    width: 34px;
   }
 }
 
@@ -138,25 +267,44 @@
   outline: none;
 }
 .lessonJumps {
-  gap: 12px 26px;
-  flex-wrap: wrap;
-  padding-block: 20px;
-  border-bottom: 1px solid var(--edge);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 860px;
+  padding: 5px;
+  border: 1px solid var(--edge);
+  background: #edf2e8;
+  border-radius: 16px;
+  margin-top: 24px;
 }
-.lessonJumps button {
-  font-size: 0.97rem;
-  color: #205c3c;
+.resources .lessonJumps a {
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+  text-align: center;
+  min-height: 44px;
+  padding: 8px;
+  font-size: 1rem;
+  color: #355944;
+  border-radius: 11px;
 }
-.lessonJumps button:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.lessonJumps a:hover {
+  background: #fff;
+  text-decoration: none;
+}
+.resources .lessonJumps a[aria-current] {
+  background: var(--primary);
+  color: white;
+}
+.resources :is(.openingSection, .formatGuide, .timingGuide) h1 {
+  font-size: clamp(2rem, 3.3vw, 3rem);
 }
 .lessonGrid,
 .readingGrid,
 .siteGuide {
   display: grid;
   gap: clamp(30px, 7vw, 100px);
-  padding-block: clamp(42px, 5.6vw, 80px);
+  padding-block: clamp(36px, 4vw, 64px);
 }
 .lessonGrid {
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
@@ -472,51 +620,52 @@
 .guideMenu .primary {
   margin: 16px 0;
 }
-.topicLinks {
-  display: grid;
-  margin: 10px 0 20px;
+.guideSteps {
   border-block: 1px solid var(--edge);
 }
-.topicLinks button {
-  padding: 12px 2px;
-  justify-content: flex-start;
-  text-align: start;
-  font-size: 1.04rem;
-}
-.topicLinks button + button {
+.guideSteps details + details {
   border-top: 1px solid var(--edge);
 }
-.topicLinks svg:first-child {
-  margin-inline-end: 5px;
-  color: var(--primary);
-}
-.topicLinks .forwardArrow {
-  margin-inline-start: auto;
-  width: 15px;
-  color: #577b61;
-}
-.guideSteps section + section {
-  margin-top: 36px;
-  border-top: 1px solid var(--edge);
-  padding-top: 36px;
-}
-.guideSteps h2 {
-  font-size: clamp(1.55rem, 2.25vw, 2rem);
+.guideSteps summary {
   display: flex;
   align-items: center;
-  gap: 12px;
+  list-style: none;
+  padding-block: 20px;
+  gap: 14px;
+  font:
+    750 clamp(1.13rem, 1.65vw, 1.4rem) Manrope,
+    sans-serif;
+  letter-spacing: -0.02em;
+  cursor: pointer;
 }
-.guideSteps h2 span {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  font: 750 1.15rem Manrope;
-  letter-spacing: normal;
+.guideSteps summary::-webkit-details-marker {
+  display: none;
+}
+.guideSteps summary:hover,
+.guideSteps details[open] summary {
   color: var(--primary);
-  background: #dcefd6;
+}
+.guideSteps summary:focus-visible {
+  outline: 3px solid #ee9b28;
+  outline-offset: 3px;
+}
+.guideSteps summary svg:first-child {
+  color: var(--primary);
+  width: 22px;
+  height: 22px;
+}
+.guideSteps summary svg:last-child {
+  margin-inline-start: auto;
+}
+.guideSteps details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.topicBody {
+  padding: 0 0 28px;
+  padding-inline-start: 36px;
+}
+.topicBody > :first-child {
+  margin-top: 0;
 }
 .guideSteps p {
   max-width: 68ch;
@@ -548,7 +697,7 @@
   width: 14px;
 }
 .directActions,
-.guideSteps section > button {
+.topicBody > button {
   margin-top: 18px;
 }
 .directActions {
@@ -595,22 +744,12 @@
   .guideMenu {
     position: static;
   }
-  .topicLinks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 14px;
-    padding-block: 10px;
-    margin: 4px 0 12px;
+  .topicBody {
+    padding-inline-start: 0;
   }
-  .topicLinks button + button {
-    border: none;
-  }
-  .topicLinks button {
-    padding: 6px 0;
-    font-size: 0.95rem;
-  }
-  .topicLinks svg {
-    display: none;
+  .guideMenu > a {
+    display: inline-flex;
+    margin-inline-start: 18px;
   }
   .resources p,
   .guideList dd,
@@ -625,12 +764,12 @@
     border-radius: 13px;
   }
   .lessonJumps {
-    gap: 7px 14px;
-    padding-block: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 16px;
   }
-  .lessonJumps button {
-    font-size: 0.86rem;
-    min-height: 30px;
+  .resources .lessonJumps a {
+    font-size: 0.94rem;
+    padding: 6px;
   }
   .pieceChoices {
     gap: 5px;
@@ -654,10 +793,6 @@
   }
   .resources h1 {
     font-size: 2.25rem;
-  }
-  .guideSteps section + section {
-    margin-top: 26px;
-    padding-top: 26px;
   }
 }
 .mateHint {

@@ -1,4 +1,5 @@
 import React from "react";
+import { avatarId, portraits } from "./avatars";
 
 export function Piece({ type, color }) {
   const white = color === "w";
@@ -98,7 +99,10 @@ export function Piece({ type, color }) {
 }
 
 const bg = ["#ffcf99", "#a1dddd", "#b6c8ff", "#ffc1cb", "#ccbcff", "#ffe38b"];
-export function Avatar({ index: i }) {
+export function Avatar({ id, index }) {
+  const avatar = avatarId(id, index);
+  const i = portraits.indexOf(avatar);
+  if (i === -1) return <Animal species={avatar} />;
   const hair = [
     "#44312e",
     "#302739",
@@ -118,7 +122,12 @@ export function Avatar({ index: i }) {
   const glasses = i % 3 === 0,
     long = i % 3 === 1;
   return (
-    <svg className="avatar" viewBox="0 0 48 48" aria-hidden="true">
+    <svg
+      className="avatar"
+      data-avatar={avatar}
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+    >
       <rect width="48" height="48" fill={bg[i % 6]} />
       <rect
         x="10"
@@ -167,6 +176,123 @@ export function Avatar({ index: i }) {
         )}
         <path d="M19 23V24M29 23V24M21 30Q24 33 27 30" />
       </g>
+    </svg>
+  );
+}
+
+// Illustrated at 48px so the features stay legible in the match table.
+const coats = {
+  fox: ["#b2e2e0", "#df6128"],
+  panda: ["#e6d3ff", "#fffdf3"],
+  owl: ["#ffd69d", "#425b79"],
+  cat: ["#fbe193", "#3d374f"],
+  bear: ["#add9fa", "#925437"],
+  rabbit: ["#ffcad2", "#fff4e6"],
+};
+function Animal({ species }) {
+  const [back, fur] = coats[species];
+  const ink = "#282336",
+    cream = "#fff6df";
+  const owl = species === "owl",
+    cat = species === "cat",
+    panda = species === "panda",
+    bunny = species === "rabbit",
+    fox = species === "fox";
+  return (
+    <svg
+      className="avatar"
+      data-avatar={species}
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+    >
+      <rect width="48" height="48" fill={back} />
+      <path d="M8 51Q11 35 24 35Q37 35 40 51" fill={panda ? ink : fur} />
+      {[-1, 1].map((side) => (
+        <g key={side} transform={`translate(24 0) scale(${side} 1)`}>
+          {bunny ? (
+            <g transform="rotate(13 8 15)">
+              <ellipse cx="8" cy="14" rx="5.6" ry="13" fill={fur} />
+              <ellipse cx="8" cy="14" rx="2.8" ry="9" fill="#ee9c9b" />
+            </g>
+          ) : fox || cat || owl ? (
+            <>
+              <path d="M4 16L17 5Q19 11 16 24Z" fill={fur} />
+              {!owl && (
+                <path
+                  d="M9 16L15 10L15 20Z"
+                  fill={fox ? "#7e3125" : "#df8893"}
+                />
+              )}
+            </>
+          ) : (
+            <>
+              <circle cx="12" cy="14" r="7" fill={panda ? ink : fur} />
+              {!panda && <circle cx="12" cy="14" r="3.8" fill="#603625" />}
+            </>
+          )}
+        </g>
+      ))}
+      <path
+        d={
+          fox
+            ? "M6 30Q11 10 24 11Q37 10 42 30L24 42Z"
+            : "M6 28Q7 11 24 11Q41 11 42 28Q42 41 24 41Q6 41 6 28"
+        }
+        fill={fur}
+      />
+      {fox && <path d="M6 30Q17 27 24 35Q31 27 42 30L24 42Z" fill={cream} />}
+      {species === "bear" && (
+        <ellipse cx="24" cy="32" rx="8" ry="6" fill="#ffc888" />
+      )}
+      {[-1, 1].map((side) => (
+        <g key={side} transform={`translate(24 0) scale(${side} 1)`}>
+          {panda && (
+            <ellipse
+              cx="7.5"
+              cy="26"
+              rx="5.4"
+              ry="6.8"
+              transform="rotate(-28 7.5 26)"
+              fill={ink}
+            />
+          )}
+          {(cat || owl) && (
+            <circle
+              cx="7.5"
+              cy="25"
+              r={owl ? 8 : 4.5}
+              fill={owl ? cream : "#c2ef98"}
+            />
+          )}
+          <circle cx="7.5" cy="25.5" r={owl ? 4.3 : 2.6} fill={ink} />
+          <circle cx="6.7" cy="24.5" r={panda ? 1.65 : 0.94} fill="white" />
+          {bunny && <ellipse cx="11" cy="30" rx="3.4" ry="2" fill="#ffb5ad" />}
+          {cat && (
+            <path
+              d="M11 31L21 29M11 33L21 35"
+              stroke={cream}
+              strokeWidth="1.2"
+            />
+          )}
+        </g>
+      ))}
+      {owl ? (
+        <path d="M20 31L24 37L28 31L24 29Z" fill="#f3a322" />
+      ) : (
+        <>
+          <path
+            d="M20.5 30Q24 28.5 27.5 30Q27 33 24 33Q21 33 20.5 30"
+            fill={cat || bunny ? "#e68287" : ink}
+          />
+          <path
+            d="M21 34Q22 36 24 33Q26 36 27 34"
+            stroke={cat ? cream : ink}
+            strokeWidth="1.3"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </>
+      )}
     </svg>
   );
 }

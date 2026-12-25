@@ -1,3 +1,4 @@
+import { avatarId } from "../src/avatars.js";
 import { schedule } from "../src/league.js";
 
 import { timeControl, swissMax } from "../src/competition.js";
@@ -121,7 +122,11 @@ async function handle(db, msg, now) {
       );
       player = random(10);
       keys[key] = player;
-      league.players.push({ id: player, name });
+      league.players.push({
+        id: player,
+        name,
+        avatar: avatarId(msg.avatar, league.players.length),
+      });
       // Commit the first guest and removal of the deadline in the same revision.
       if (league.players.length === 2) delete league.expiresAt;
       if (league.duel && league.players.length === 2) {

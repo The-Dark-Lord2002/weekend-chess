@@ -27,10 +27,6 @@
 .homeLinks {
   gap: 36px;
 }
-.howLink {
-  font-size: 0.95rem;
-  font-weight: 600;
-}
 .homeLinks .outline,
 .roomLinks .outline {
   background: transparent;
@@ -426,17 +422,8 @@
     max-width: none;
     margin: 6px 0 0;
   }
-  .roomLinks .plain span {
-    display: none;
-  }
-  .roomLinks .plain {
-    width: 42px;
-  }
 }
 @media (max-width: 560px) {
-  .howLink {
-    display: none;
-  }
   .landing .brand {
     gap: 7px;
     letter-spacing: -0.045em;
@@ -509,9 +496,6 @@
   .landing .brand img {
     width: 28px;
   }
-  .roomLinks .outline .lucide {
-    display: none;
-  }
   .privateNote {
     font-size: 0.78rem;
   }
@@ -535,16 +519,6 @@
 }
 .landing main:focus {
   outline: none;
-}
-.aboutLink {
-  display: inline-flex;
-  min-height: 42px;
-  align-items: center;
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-.aboutLink svg {
-  display: none;
 }
 .homeFooter {
   padding-block: 24px;
@@ -680,9 +654,6 @@
   font-size: 1.02rem;
 }
 @media (max-width: 900px) {
-  .howLink {
-    display: none;
-  }
   .about {
     max-width: 610px;
     grid-template-columns: minmax(0, 1fr);
@@ -696,17 +667,6 @@
   }
 }
 @media (max-width: 560px) {
-  .aboutLink {
-    width: 38px;
-    justify-content: center;
-    color: #174f35;
-  }
-  .aboutLink span {
-    display: none;
-  }
-  .aboutLink svg {
-    display: block;
-  }
   .about h1 {
     font-size: clamp(2.1rem, 9.5vw, 2.65rem);
   }
