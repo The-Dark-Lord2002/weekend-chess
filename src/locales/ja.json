@@ -349,5 +349,9 @@
   "Which link to share": "友だちに送るリンク",
   "Share the invite with friends. Anyone with it can take an open seat before play starts. Keep your private sign-in link to yourself. Anyone with that link can play as you.": "友だちには招待リンクを送りましょう。開始前なら、招待リンクを持っている人は誰でも空いている席に座れます。自分専用のログインリンクは誰にも教えないでください。そのリンクがあれば、誰でもあなたとして対局できます。",
   "Mohammad Mahdi Arab": "Mohammad Mahdi Arab",
-  "Frontend developer and master’s student in software engineering at Shahrood University of Technology.": "フロントエンド開発者。シャールード工科大学の修士課程でソフトウェア工学を専攻。"
+  "Frontend developer and master’s student in software engineering at Shahrood University of Technology.": "フロントエンド開発者。シャールード工科大学の修士課程でソフトウェア工学を専攻。",
+  "Game sounds": "対局音",
+  "Mute sounds": "音をオフにする",
+  "Enable sounds": "音をオンにする",
+  "You won!": "あなたの勝ちです！"
 }

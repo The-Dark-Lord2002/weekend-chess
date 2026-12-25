@@ -349,5 +349,9 @@
   "Which link to share": "Quel lien partager",
   "Share the invite with friends. Anyone with it can take an open seat before play starts. Keep your private sign-in link to yourself. Anyone with that link can play as you.": "Partagez l’invitation avec vos amis. Toute personne qui la reçoit peut prendre une place libre avant le début du jeu. Gardez votre lien de connexion privé pour vous. Quiconque le possède peut jouer à votre place.",
   "Mohammad Mahdi Arab": "Mohammad Mahdi Arab",
-  "Frontend developer and master’s student in software engineering at Shahrood University of Technology.": "Développeur front-end et étudiant en master de génie logiciel à l’Université de technologie de Shahrood."
+  "Frontend developer and master’s student in software engineering at Shahrood University of Technology.": "Développeur front-end et étudiant en master de génie logiciel à l’Université de technologie de Shahrood.",
+  "Game sounds": "Sons du jeu",
+  "Mute sounds": "Couper le son",
+  "Enable sounds": "Activer le son",
+  "You won!": "Vous avez gagné !"
 }

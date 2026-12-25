@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   History,
   Info,
+  ChevronRight,
   House,
   KeyRound,
   Link2,
@@ -29,7 +30,7 @@ export function Brand() {
 
 const portfolio = "https://the-dark-lord2002.github.io/Portfolio/";
 
-export function Landing({ about, show, children, practice }) {
+export function Landing({ about, privacy, show, children, practice }) {
   const { t } = useLanguage();
   const jump = () =>
     document.getElementById("how").scrollIntoView({
@@ -77,7 +78,7 @@ export function Landing({ about, show, children, practice }) {
       <main tabIndex={-1}>
         {children}
         {about ? (
-          <About show={show} />
+          <About show={show} privacy={privacy} />
         ) : (
           <Welcome show={show} practice={practice} />
         )}
@@ -122,10 +123,13 @@ function Welcome({ show, practice }) {
               {t("Practice")}
             </button>
           </div>
-          <div className="privateNote line">
-            <LockKeyhole />
-            {t("Invite-only rooms")} <span>·</span> {t("No account needed")}
-          </div>
+          <a className="privateNote line" href="#privacy">
+            <LockKeyhole aria-hidden="true" />
+            <span>
+              {t("Invite-only rooms")} · {t("No account needed")}
+            </span>
+            <ChevronRight aria-hidden="true" />
+          </a>
         </div>
         <div className="heroArt">
           <img src="./chess-set.webp" alt="" fetchPriority="high" />
@@ -175,8 +179,14 @@ function Welcome({ show, practice }) {
   );
 }
 
-function About({ show }) {
+function About({ show, privacy }) {
   const { t } = useLanguage();
+  const details = React.useRef(null);
+  React.useLayoutEffect(() => {
+    if (!privacy) return;
+    details.current.focus({ preventScroll: true });
+    details.current.scrollIntoView?.({ block: "nearest" });
+  }, [privacy]);
   return (
     <article className="homeWrap about">
       <div className="story">
@@ -215,8 +225,14 @@ function About({ show }) {
           </div>
         </div>
       </div>
-      <section className="privacy">
-        <h2>{t("No account needed")}</h2>
+      <section
+        className="privacy"
+        id="privacy"
+        ref={details}
+        tabIndex={-1}
+        aria-labelledby="privacy-title"
+      >
+        <h2 id="privacy-title">{t("No account needed")}</h2>
         <h3>
           <Users aria-hidden="true" />
           {t("What other players see")}

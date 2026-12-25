@@ -349,5 +349,9 @@
   "Which link to share": "应该分享哪个链接",
   "Share the invite with friends. Anyone with it can take an open seat before play starts. Keep your private sign-in link to yourself. Anyone with that link can play as you.": "把邀请链接发给朋友。对局开始前，任何拿到邀请的人都能加入空位。请保管好你的私人登录链接，拿到它的人可以用你的身份下棋。",
   "Mohammad Mahdi Arab": "Mohammad Mahdi Arab",
-  "Frontend developer and master’s student in software engineering at Shahrood University of Technology.": "前端开发者，沙赫鲁德理工大学软件工程硕士研究生。"
+  "Frontend developer and master’s student in software engineering at Shahrood University of Technology.": "前端开发者，沙赫鲁德理工大学软件工程硕士研究生。",
+  "Game sounds": "游戏音效",
+  "Mute sounds": "关闭音效",
+  "Enable sounds": "开启音效",
+  "You won!": "你赢了！"
 }

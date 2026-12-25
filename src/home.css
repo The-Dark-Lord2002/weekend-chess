@@ -111,17 +111,32 @@
   height: 21px;
   stroke-width: 2.3;
 }
-.privateNote {
-  margin-top: 23px;
+.landing .intro a.privateNote {
+  width: fit-content;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  padding-block: 9px;
+  margin-top: 14px;
   gap: 7px;
   color: #516b5c;
   font-size: 0.92rem;
   font-weight: 500;
 }
 .privateNote svg {
+  flex: none;
   width: 16px;
   height: 16px;
   color: #357450;
+}
+[dir="rtl"] .privateNote .lucide-chevron-right {
+  transform: scaleX(-1);
+}
+.privacy:focus-visible {
+  outline: 2px solid #54996b;
+  outline-offset: 4px;
+}
+.privacy {
+  scroll-margin-block: 22px;
 }
 .heroArt {
   position: relative;
@@ -364,6 +379,9 @@
     max-width: min(100%, 430px);
     text-wrap: balance;
   }
+  .privateNote {
+    margin-inline: auto;
+  }
   .heroButtons,
   .privateNote {
     justify-content: center;
@@ -447,8 +465,8 @@
     font-size: 1rem;
     gap: 7px;
   }
-  .privateNote {
-    margin-top: 19px;
+  .landing .intro a.privateNote {
+    margin-top: 4px;
     font-size: 0.84rem;
     gap: 5px;
   }

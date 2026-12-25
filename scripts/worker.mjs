@@ -9,6 +9,7 @@ const types = {
   ".txt": "text/plain",
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
+  ".wav": "audio/wav",
 };
 const files = {};
 for (const name of readdirSync("dist/client", { recursive: true })) {

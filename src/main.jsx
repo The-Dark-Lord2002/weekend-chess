@@ -20,6 +20,8 @@ import {
   Check,
   Hourglass,
   UserPlus,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { Avatar } from "./art";
 import { Play } from "./play";
@@ -37,6 +39,8 @@ import {
 import { isDone, swissMax } from "./competition";
 import { Brand, Landing, GameChoices, MyGames } from "./Landing";
 import { MatchMap } from "./MatchMap";
+import { MatchEffects } from "./MatchEffects";
+import { useSounds } from "./sound";
 import "./style.css";
 import "./home.css";
 import "./map.css";
@@ -60,7 +64,10 @@ const demo = () => get("demo") || demoLeague();
 const home = location.origin + location.pathname;
 if (recovery || inviteCode || (hash.has("room") && !saved()[initialCode]))
   history.replaceState(null, "", location.pathname);
-const publicPage = () => (location.hash === "#about" ? "about" : "home");
+const publicPage = () => {
+  if (location.hash === "#privacy") return "privacy";
+  return location.hash === "#about" ? "about" : "home";
+};
 const nav = [
   ["Play", Swords],
   ["Match map", Network],
@@ -137,6 +144,7 @@ function App() {
         : "Join league"
       : "",
   );
+  const sounds = useSounds(!landing || !!modal);
   const [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
     [online, setOnline] = useState(false);
@@ -276,6 +284,7 @@ function App() {
   }
   function leaveRoom(practice = false) {
     if (pending.current) return;
+    if (practice && sounds.enabled) sounds.unlock();
     active.current = null;
     sessionStorage.removeItem(roomKey);
     setMe(null);
@@ -314,7 +323,7 @@ function App() {
   }, []);
   useEffect(() => {
     document.title =
-      landing === "about"
+      landing === "about" || landing === "privacy"
         ? t("About Weekend Chess")
         : "Weekend Chess · " + t("Play chess with friends");
   }, [landing, t]);
@@ -322,7 +331,7 @@ function App() {
     const navigate = () => {
       // Only public pages can switch in place. Room links must go through
       // the startup logic that consumes and clears invitation or seat keys.
-      if (!landing || (location.hash && location.hash !== "#about")) {
+      if (!landing || !["", "#about", "#privacy"].includes(location.hash)) {
         location.reload();
         return;
       }
@@ -671,7 +680,8 @@ function App() {
     <>
       {landing ? (
         <Landing
-          about={landing === "about"}
+          about={landing === "about" || landing === "privacy"}
+          privacy={landing === "privacy"}
           show={show}
           practice={() => leaveRoom(true)}
         >
@@ -736,6 +746,21 @@ function App() {
               </div>
             </div>
           </header>
+          <MatchEffects
+            key={league.code}
+            league={league}
+            board={page === "Play" ? game?.id : null}
+            me={me}
+            champion={
+              !duel &&
+              !isDemo &&
+              done &&
+              completed > 0 &&
+              champions.some((p) => p.id === me) &&
+              (champions.length > 1 ? "Joint champions" : "League champion")
+            }
+            sounds={sounds}
+          />
           <main className={"wrap" + (lobby ? " waiting" : "")}>
             <div className="title row">
               <div className="line">
@@ -754,6 +779,15 @@ function App() {
                     {online ? t("Online") : t("Offline")}
                   </span>
                 )}
+                <button
+                  className="gameSound"
+                  aria-label={t("Game sounds")}
+                  aria-pressed={sounds.enabled}
+                  title={sounds.enabled ? t("Mute sounds") : t("Enable sounds")}
+                  onClick={sounds.toggle}
+                >
+                  {sounds.enabled ? <Volume2 /> : <VolumeX />}
+                </button>
               </div>
               <div className="line meta">
                 {!isDemo && (

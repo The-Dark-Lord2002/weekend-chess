@@ -349,5 +349,9 @@
   "Which link to share": "أي رابط تشارك مع أصدقائك",
   "Share the invite with friends. Anyone with it can take an open seat before play starts. Keep your private sign-in link to yourself. Anyone with that link can play as you.": "شارك رابط الدعوة مع أصدقائك. يمكن لأي شخص لديه الدعوة شغل مقعد شاغر قبل بدء اللعب. احتفظ برابط تسجيل الدخول الخاص بك لنفسك، فكل من يملكه يستطيع اللعب باسمك.",
   "Mohammad Mahdi Arab": "Mohammad Mahdi Arab",
-  "Frontend developer and master’s student in software engineering at Shahrood University of Technology.": "مطوّر واجهات أمامية وطالب ماجستير في هندسة البرمجيات بجامعة شاهرود للتكنولوجيا."
+  "Frontend developer and master’s student in software engineering at Shahrood University of Technology.": "مطوّر واجهات أمامية وطالب ماجستير في هندسة البرمجيات بجامعة شاهرود للتكنولوجيا.",
+  "Game sounds": "أصوات اللعب",
+  "Mute sounds": "كتم الصوت",
+  "Enable sounds": "تشغيل الصوت",
+  "You won!": "لقد فزت!"
 }
