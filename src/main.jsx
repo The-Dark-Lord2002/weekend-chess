@@ -39,7 +39,7 @@ import {
 import { isDone, swissMax } from "./competition";
 import { Brand, Landing, GameChoices, MyGames } from "./Landing";
 import { MatchMap } from "./MatchMap";
-import { MatchEffects } from "./MatchEffects";
+import { useMatchEffects } from "./MatchEffects";
 import { useSounds } from "./sound";
 import "./style.css";
 import "./home.css";
@@ -511,6 +511,19 @@ function App() {
   const champions = league.champion
     ? [who(league.champion)]
     : ranked.filter((p) => p.rank === 1);
+  const result = useMatchEffects({
+    league: landing ? null : league,
+    board: page === "Play" ? game?.id : null,
+    me,
+    sounds,
+    champion:
+      !duel &&
+      !isDemo &&
+      done &&
+      completed > 0 &&
+      champions.some((p) => p.id === me) &&
+      (champions.length > 1 ? "Joint champions" : "League champion"),
+  });
   const roomTitle = duel
     ? lobby
       ? t("1 vs 1 duel")
@@ -746,21 +759,6 @@ function App() {
               </div>
             </div>
           </header>
-          <MatchEffects
-            key={league.code}
-            league={league}
-            board={page === "Play" ? game?.id : null}
-            me={me}
-            champion={
-              !duel &&
-              !isDemo &&
-              done &&
-              completed > 0 &&
-              champions.some((p) => p.id === me) &&
-              (champions.length > 1 ? "Joint champions" : "League champion")
-            }
-            sounds={sounds}
-          />
           <main className={"wrap" + (lobby ? " waiting" : "")}>
             <div className="title row">
               <div className="line">
@@ -1096,7 +1094,17 @@ function App() {
               <>
                 <Play
                   key={league.code + ":" + game.id}
-                  {...{ league, game, me, avatar, who, isDemo, act, show }}
+                  {...{
+                    league,
+                    game,
+                    me,
+                    avatar,
+                    who,
+                    isDemo,
+                    act,
+                    show,
+                    result,
+                  }}
                   blocked={busy || (!isDemo && !online)}
                   standings={table(true)}
                   duel={duel}

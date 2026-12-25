@@ -354,5 +354,7 @@
   "Mute sounds": "音をオフにする",
   "Enable sounds": "音をオンにする",
   "You won!": "あなたの勝ちです！",
-  "You lost": "あなたの負けです"
+  "You lost": "あなたの負けです",
+  "Victory": "勝利",
+  "Defeat": "敗北"
 }

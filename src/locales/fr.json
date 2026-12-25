@@ -354,5 +354,7 @@
   "Mute sounds": "Couper le son",
   "Enable sounds": "Activer le son",
   "You won!": "Vous avez gagné !",
-  "You lost": "Vous avez perdu"
+  "You lost": "Vous avez perdu",
+  "Victory": "Victoire",
+  "Defeat": "Défaite"
 }

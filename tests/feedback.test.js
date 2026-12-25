@@ -101,16 +101,14 @@ test("resignation, timeouts, shared draws and unscored boards stay distinct", ()
   assert.equal(gameFeedback(room(), after), null);
 });
 
-test("a loss plays exactly three descending bells with distinct attacks", () => {
-  assert.deepEqual(
-    cues.loss.map(([sample]) => sample),
-    ["bell", "bell", "bell"],
+test("a loss plays the full Fallen King clip once at its original pitch and gain", () => {
+  assert.deepEqual(cues.loss, [["fallen-king", 0, 1, 1]]);
+  const sample = readFileSync(
+    new URL("../public/sounds/fallen-king.wav", import.meta.url),
   );
-  assert.equal(cues.loss[0][1], 0);
-  for (let i = 1; i < cues.loss.length; i++) {
-    assert.ok(cues.loss[i][1] - cues.loss[i - 1][1] >= 0.15);
-    assert.ok(cues.loss[i][2] < cues.loss[i - 1][2]);
-  }
+  assert.equal(sample.readUInt16LE(22), 2);
+  assert.equal(sample.readUInt32LE(24), 48000);
+  assert.equal(sample.readUInt32LE(40) / sample.readUInt32LE(28), 1.55);
 });
 
 test("only the losing seat hears the bells, including when off the board", () => {
@@ -155,6 +153,9 @@ test("a new champion can celebrate from standings even when another match decide
 
 test("every sound cue uses short local PCM samples and stays below clipping", () => {
   for (const sequence of Object.values(cues)) {
+    // Mix two seconds at 48 kHz, keeping both stereo channels. The shorter
+    // board sounds are mono at 24 kHz, and play equally in both channels.
+    const mix = new Float32Array(2 * 48000 * 2);
     for (const [sample, time, rate, volume] of sequence) {
       const file = readFileSync(
         new URL("../public/sounds/" + sample + ".wav", import.meta.url),
@@ -162,20 +163,28 @@ test("every sound cue uses short local PCM samples and stays below clipping", ()
       assert.equal(file.toString("ascii", 0, 4), "RIFF");
       assert.equal(file.toString("ascii", 8, 12), "WAVE");
       assert.equal(file.readUInt16LE(20), 1);
-      assert.equal(file.readUInt16LE(22), 1);
-      assert.equal(file.readUInt32LE(24), 24000);
+      assert.equal(file.readUInt16LE(34), 16);
+      const channels = file.readUInt16LE(22);
+      const hz = file.readUInt32LE(24);
+      assert.ok([1, 2].includes(channels) && [24000, 48000].includes(hz));
       assert.ok(time >= 0 && time < 0.5 && rate > 0 && volume > 0);
-      assert.ok(file.length > 1000 && file.length < 48044);
-    }
-    // Samples decay quickly. Check the actual combined waveform at 24 kHz.
-    const mix = new Float32Array(48000);
-    for (const [sample, time, rate, volume] of sequence) {
-      const file = readFileSync(
-        new URL("../public/sounds/" + sample + ".wav", import.meta.url),
+      assert.equal(file.toString("ascii", 36, 40), "data");
+      const samples = file.readUInt32LE(40);
+      assert.equal(file.length, 44 + samples);
+      const frames = samples / (2 * channels);
+      const step = (rate * hz) / 48000;
+      const start = Math.round(time * 48000);
+      assert.ok(
+        frames > 0 && start + Math.ceil(frames / step) <= mix.length / 2,
       );
-      for (let i = 0; Math.floor(i * rate) * 2 + 45 < file.length; i++)
-        mix[Math.round(time * 24000) + i] +=
-          (file.readInt16LE(44 + 2 * Math.floor(i * rate)) / 32768) * volume;
+      for (let i = 0; Math.floor(i * step) < frames; i++) {
+        const offset = 44 + 2 * channels * Math.floor(i * step);
+        for (let side = 0; side < 2; side++) {
+          const index = offset + 2 * (side % channels);
+          mix[2 * (start + i) + side] +=
+            (file.readInt16LE(index) / 32768) * volume;
+        }
+      }
     }
     const peak = mix.reduce((p, x) => Math.max(p, Math.abs(x)), 0);
     assert.ok(peak > 0.05 && peak < 1);

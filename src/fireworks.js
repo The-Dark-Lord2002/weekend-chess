@@ -4,27 +4,27 @@ export function launchFireworks(canvas) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
   const gold = ["#ffa33c", "#e7a119", "#ffcb48", "#fff4a8"];
-  const jade = ["#1eb785", "#54db97", "#17865e", "#c5f465"];
+  const champagne = ["#ffdc7f", "#fff4b8", "#ffba36", "#fffbe1"];
   let width, height, scale, frame;
   function fit() {
-    width = window.innerWidth;
-    height = window.innerHeight;
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = width * ratio;
     canvas.height = height * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.lineCap = "round";
-    scale = Math.min(1.3, Math.max(0.58, Math.min(width, height) / 720));
+    scale = Math.min(width, height) / 540;
   }
   fit();
   const bursts = [
     // Ignition time, horizontal position, peak height, colors.
-    [0, 0.2, 0.34, gold],
-    [0.19, 0.8, 0.27, jade],
-    [0.57, 0.58, 0.38, gold],
-    [1.01, 0.1, 0.56, jade],
-    [1.28, 0.9, 0.51, gold],
-    [1.68, 0.34, 0.23, jade],
+    [0, 0.23, 0.24, gold],
+    [0.19, 0.8, 0.27, champagne],
+    [0.57, 0.56, 0.14, gold],
+    [1.01, 0.18, 0.72, champagne],
+    [1.28, 0.82, 0.75, gold],
+    [1.68, 0.34, 0.23, champagne],
     [1.91, 0.69, 0.18, gold],
   ].map(([start, x, y, colors]) => {
     const count = width < 600 ? 42 : 68;
@@ -97,8 +97,11 @@ export function launchFireworks(canvas) {
     if (t < 3.65) frame = requestAnimationFrame(draw);
   }
   frame = requestAnimationFrame(draw);
-  window.addEventListener("resize", fit);
+  const observer = window.ResizeObserver && new ResizeObserver(fit);
+  observer?.observe(canvas);
+  if (!observer) window.addEventListener("resize", fit);
   return () => {
+    observer?.disconnect();
     cancelAnimationFrame(frame);
     window.removeEventListener("resize", fit);
     ctx.clearRect(0, 0, width, height);

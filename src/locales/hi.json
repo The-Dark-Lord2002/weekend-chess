@@ -354,5 +354,7 @@
   "Mute sounds": "आवाज़ बंद करें",
   "Enable sounds": "आवाज़ चालू करें",
   "You won!": "आप जीत गए!",
-  "You lost": "आप हार गए"
+  "You lost": "आप हार गए",
+  "Victory": "जीत",
+  "Defeat": "हार"
 }

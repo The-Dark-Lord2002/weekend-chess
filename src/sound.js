@@ -7,14 +7,20 @@ function makePlayer() {
   const Audio = window.AudioContext || window.webkitAudioContext;
   if (!Audio) return;
   const context = new Audio({ latencyHint: "interactive" });
-  const samples = {};
+  const samples = new Map();
   async function load(name) {
     const response = await fetch("./sounds/" + name + ".wav");
     if (!response.ok) return;
-    samples[name] = await context.decodeAudioData(await response.arrayBuffer());
+    return context.decodeAudioData(await response.arrayBuffer());
   }
-  // An unavailable sound must never prevent a chess move.
-  const ready = Promise.allSettled(["move", "take", "bell"].map(load));
+  // Preload once. A slow or unavailable result sound shouldn't delay a move.
+  for (const [name] of Object.values(cues).flat()) {
+    if (!samples.has(name))
+      samples.set(
+        name,
+        load(name).catch(() => null),
+      );
+  }
   let serial = 0;
   return {
     unlock() {
@@ -27,7 +33,10 @@ function makePlayer() {
     async play(cue) {
       const request = ++serial;
       const start = performance.now();
-      await ready;
+      const hits = cues[cue];
+      const buffers = await Promise.all(
+        hits.map(([name]) => samples.get(name)),
+      );
       if (
         context.state !== "running" ||
         request !== serial ||
@@ -36,11 +45,12 @@ function makePlayer() {
       )
         return;
       const now = context.currentTime;
-      for (const [name, delay, rate, volume] of cues[cue]) {
-        if (!samples[name]) continue;
+      for (const [index, buffer] of buffers.entries()) {
+        if (!buffer) continue;
+        const [, delay, rate, volume] = hits[index];
         const source = context.createBufferSource();
         const gain = context.createGain();
-        source.buffer = samples[name];
+        source.buffer = buffer;
         source.playbackRate.value = rate;
         gain.gain.value = volume;
         source.connect(gain);

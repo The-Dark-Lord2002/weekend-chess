@@ -354,5 +354,7 @@
   "Mute sounds": "قطع صدا",
   "Enable sounds": "فعال کردن صدا",
   "You won!": "برنده شدید!",
-  "You lost": "بازی را باختید"
+  "You lost": "بازی را باختید",
+  "Victory": "پیروزی",
+  "Defeat": "شکست"
 }

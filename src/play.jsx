@@ -13,6 +13,7 @@ import {
   Swords,
 } from "lucide-react";
 import { Piece } from "./art";
+import { ResultNotice } from "./MatchEffects";
 import { Clock, MatchStatus, useTime } from "./Tournament";
 import { replay } from "./league";
 
@@ -40,6 +41,7 @@ function Tool({ label, icon: Icon, onClick, disabled }) {
 export function Play({
   league,
   game: g,
+  result,
   me,
   avatar,
   who,
@@ -64,6 +66,7 @@ export function Play({
     [g.moves],
   );
   const last = history[ply - 1];
+  const notice = g.result && ply === count ? result : null;
   const side = chess.turn() === "w" ? "white" : "black",
     mine = isDemo || [g.white, g.black].includes(me);
   const timed = !!league.control;
@@ -92,6 +95,7 @@ export function Play({
       list.scrollTop = row.offsetTop + row.clientHeight - list.clientHeight / 2;
   }, [ply]);
   function jump(pos) {
+    result?.dismiss();
     select(null);
     promote(null);
     setAt(pos === count ? null : pos);
@@ -159,7 +163,11 @@ export function Play({
     <div className="play">
       <section className="card boardCard">
         {player(flip ? "white" : "black")}
-        <div dir="ltr" className="board" aria-label={t("Chessboard")}>
+        <div
+          dir="ltr"
+          className={notice?.outcome === "loss" ? "board lostBoard" : "board"}
+          aria-label={t("Chessboard")}
+        >
           {Array.from({ length: 64 }, (_, i) => {
             const n = flip ? 63 - i : i,
               file = "abcdefgh"[n % 8],
@@ -187,6 +195,11 @@ export function Play({
                   dark ? "dark" : "",
                   last?.from === sq || last?.to === sq ? "recent" : "",
                   selected === sq ? "picked" : "",
+                  notice?.outcome === "loss" &&
+                  p?.type === "k" &&
+                  g[p.color === "w" ? "white" : "black"] === me
+                    ? "ownKing"
+                    : "",
                   target ? (p ? "capture" : "target") : "",
                   p?.type === "k" && p.color === chess.turn() && chess.inCheck()
                     ? "check"
@@ -211,6 +224,7 @@ export function Play({
               </button>
             );
           })}
+          {notice && <ResultNotice result={notice} me={me} league={league} />}
           {promotion && (
             <div className="promote">
               <div className="card">
