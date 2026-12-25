@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { useAppearance } from "./Appearance";
 import { winner } from "./competition";
 import { direction } from "./i18n.js";
 import { gameFeedback } from "./feedback";
@@ -45,17 +46,18 @@ export function useMatchEffects({ league, me, board, champion, sounds }) {
 
 export function Fireworks() {
   const canvas = useRef();
+  const { animate } = useAppearance();
   useEffect(() => {
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    if (!window.CanvasRenderingContext2D || motion?.matches) return;
+    if (!animate || !window.CanvasRenderingContext2D || motion?.matches) return;
     const stop = launchFireworks(canvas.current);
     motion?.addEventListener?.("change", stop);
     return () => {
       motion?.removeEventListener?.("change", stop);
       stop();
     };
-  }, []);
-  return <canvas aria-hidden="true" ref={canvas} />;
+  }, [animate]);
+  return animate && <canvas aria-hidden="true" ref={canvas} />;
 }
 
 export function ResultNotice({ result, league, me }) {

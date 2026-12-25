@@ -1,4 +1,4 @@
-# Weekend Chess
+# Weekend Chess v1.0
 
 [Play online](https://weekend-chess-club.silkymaple1024.chatgpt.site/) · [Local practice](https://weekend-chess-club.silkymaple1024.chatgpt.site/#practice)
 
@@ -13,6 +13,17 @@ Use the globe on the home page, invitation form or game screen to switch between
 New duels and leagues expire one hour after creation if the host is still the only player. The server checks the deadline even if you close the page. A second player joining cancels the deadline. The rule does not retroactively close older rooms. Expiry blocks access and does not erase the database row.
 
 For a duel, select **Create game** and **1 vs 1 duel**, choose your color or leave it random and share the invitation with one friend. The board opens when your friend joins. An accepted rematch swaps colors and keeps the match history. Duel results never affect league points.
+
+## Customize your board
+
+Open **Settings** using the gear beside the language selector. The preview updates as you try each combination. Your choices stay in this browser and other players can use their own settings.
+
+- **Appearance** follows the device by default. Choose Light or Dark to override it.
+- **Board color** offers Classic Green, Ocean Blue, Wooden Walnut, Midnight, Royal Purple and Minimal Gray.
+- **Piece style** offers Classic, Modern, Minimalist and Traditional.
+- **Game sounds** and **Animations** can be switched on or off separately. The app also respects the device’s reduced-motion preference.
+
+Select **Full screen** beside the player above the board. Tap the same button again or press Escape to return. On devices that restrict native full screen, the board fills the browser window. The clock keeps running throughout.
 
 ## Learn and play
 

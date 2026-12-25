@@ -1,13 +1,24 @@
 import React from "react";
+import { useAppearance } from "./Appearance";
+import { StyledPiece } from "./PieceSets";
 import { avatarId, portraits } from "./avatars";
 
-export function Piece({ type, color }) {
+export function Piece({ type, color, variant }) {
+  const { style } = useAppearance();
+  const set = variant ?? style;
+  if (set !== "classic")
+    return <StyledPiece variant={set} type={type} color={color} />;
   const white = color === "w";
   const ink = "#17271f",
     fill = white ? "#fffef7" : ink,
     line = white ? ink : "#ebf3e9";
   return (
-    <svg className="piece" viewBox="0 0 64 64" aria-hidden="true">
+    <svg
+      className="piece"
+      data-piece-set="classic"
+      viewBox="0 0 64 64"
+      aria-hidden="true"
+    >
       <g
         fill={fill}
         stroke={ink}

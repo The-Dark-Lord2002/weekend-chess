@@ -25,6 +25,8 @@ import {
   VolumeX,
 } from "lucide-react";
 import { Avatar } from "./art";
+import { AppearanceProvider } from "./Appearance";
+import { SettingsButton, Settings } from "./Settings";
 import { PlayerIdentity } from "./PlayerIdentity";
 import { Play } from "./play";
 import { demoLeague, standings, updateGame, weekend } from "./league";
@@ -53,6 +55,7 @@ import "./map.css";
 import "./languages.css";
 import "./awards.css";
 import "./guides.css";
+import "./appearance.css";
 
 const prefix = "wc2:";
 const get = (key) => JSON.parse(localStorage.getItem(prefix + key) || "null");
@@ -104,9 +107,11 @@ function Modal({ title, close, children }) {
   return (
     <dialog
       className={
-        ["Create tournament", "1 vs 1 duel"].includes(title)
-          ? "setupDialog"
-          : ""
+        title === "Settings"
+          ? "settingsDialog"
+          : ["Create tournament", "1 vs 1 duel"].includes(title)
+            ? "setupDialog"
+            : ""
       }
       aria-label={t(title)}
       ref={ref}
@@ -821,6 +826,7 @@ function App() {
                 </nav>
               )}
               <div className="roomLinks line">
+                <SettingsButton show={show} />
                 <LanguagePicker />
                 <button
                   className="homeAction"
@@ -1269,7 +1275,9 @@ function App() {
       )}
       {modal && (
         <Modal key={modal} title={modal} close={close}>
-          {modal === "Results PDF" && awards ? (
+          {modal === "Settings" ? (
+            <Settings sounds={sounds} />
+          ) : modal === "Results PDF" && awards ? (
             <ResultsPdf league={league} ranked={ranked} />
           ) : modal === "Create game" ? (
             <GameChoices show={show} practice={() => leaveRoom(true)} />
@@ -1515,6 +1523,8 @@ function App() {
 }
 createRoot(document.getElementById("root")).render(
   <LanguageProvider>
-    <App />
+    <AppearanceProvider>
+      <App />
+    </AppearanceProvider>
   </LanguageProvider>,
 );

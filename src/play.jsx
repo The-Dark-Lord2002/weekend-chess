@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Swords,
 } from "lucide-react";
+import { useFullBoard } from "./FullBoard";
 import { Piece } from "./art";
 import { ResultNotice } from "./MatchEffects";
 import { Clock, MatchStatus, useTime } from "./Tournament";
@@ -55,6 +56,7 @@ export function Play({
   next,
 }) {
   const { t } = useLanguage();
+  const full = useFullBoard();
   // A move appears locally while the server is deciding it. Only a
   // confirmed position can affect a score, sound or end-of-game notice.
   const [preview, setPreview] = useState(null);
@@ -182,11 +184,15 @@ export function Play({
                 : "0"}
           </b>
         )}
+        {color === (flip ? "white" : "black") && full.button}
       </div>
     );
   }
   return (
-    <div className="play">
+    <div
+      ref={full.play}
+      className={full.expanded ? "play expandedBoard" : "play"}
+    >
       <section className="card boardCard">
         {player(flip ? "white" : "black")}
         <div

@@ -1,0 +1,677 @@
+:root {
+  --surface: #fff;
+  --canvas: #f3f6f0;
+  --panel-tint: #f5f8f3;
+  --solid-green: #116342;
+  color-scheme: light;
+}
+.settingsButton {
+  color: var(--primary);
+  width: 40px;
+  min-height: 42px;
+  border-radius: 12px;
+}
+.settingsButton:hover {
+  background: var(--soft);
+}
+.settingsButton .lucide {
+  width: 21px;
+  height: 21px;
+}
+.settingsDialog {
+  width: min(94vw, 540px);
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.settingsDialog .dialogBody {
+  padding-block-start: 0;
+}
+.settingsDialog .dialogBody > .row {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 4;
+  padding: 18px 0 14px;
+  background: var(--surface);
+}
+.settingsPanel fieldset {
+  margin: 0 0 18px;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.settingsPanel legend {
+  padding: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 750;
+}
+.themeOptions,
+.pieceOptions,
+.boardOptions {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pieceOptions {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.settingsPanel fieldset button {
+  min-height: 46px;
+  padding: 9px 5px;
+  gap: 7px;
+  font-size: 0.89rem;
+  color: var(--ink);
+  line-height: 1.26;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel-tint);
+}
+.settingsPanel fieldset button:hover {
+  border-color: var(--primary);
+}
+.settingsPanel fieldset [aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--primary);
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px;
+}
+.settingsPanel fieldset .lucide {
+  flex: none;
+}
+.setPreview {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0 auto 18px;
+  max-width: 408px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 3px 9px #0e241725;
+}
+.setPreview .sq {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.settingsPanel .boardOptions button {
+  justify-content: start;
+  text-align: start;
+  padding-inline: 9px;
+}
+.boardOptions span {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1px #0001;
+}
+.boardOptions span svg {
+  background: var(--solid-green);
+  color: white;
+  padding: 2px;
+  border-radius: 50%;
+  stroke-width: 3;
+}
+.pieceOptions button {
+  flex-direction: column;
+}
+.pieceOptions .piece {
+  width: 38px;
+  height: 38px;
+}
+.optionSwitch {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+  padding-block: 12px;
+  border-block-start: 1px solid var(--line);
+  text-align: start;
+}
+.optionSwitch > svg {
+  color: var(--primary);
+}
+.optionSwitch span {
+  display: flex;
+  align-items: center;
+  margin-inline-start: auto;
+  width: 44px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 22px;
+  background: #75857f;
+}
+.optionSwitch span::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px #0004;
+}
+.optionSwitch[aria-checked="true"] span {
+  justify-content: flex-end;
+  background: #148455;
+}
+.settingsPanel p {
+  text-align: center;
+  margin: 8px 0 0;
+  color: var(--sub);
+}
+@media (max-width: 520px) {
+  .boardOptions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .settingsPanel fieldset button {
+    font-size: 14px;
+  }
+  .themeOptions button {
+    flex-direction: column;
+  }
+  .settingsPanel .pieceOptions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .settingsPanel .pieceOptions button {
+    flex-direction: row;
+    justify-content: start;
+  }
+  .settingsPanel .pieceOptions svg {
+    width: 29px;
+    height: 29px;
+    flex: none;
+  }
+  .settingsDialog .dialogBody {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 380px) {
+  .landing header .brand {
+    font-size: 0.83rem;
+    gap: 3px;
+  }
+  .landing header .homeLinks {
+    gap: 0;
+  }
+  .landing
+    header
+    :is(.settingsButton, .menuButton, .languagePicker, .homeLinks .outline) {
+    width: 35px;
+  }
+}
+@media (max-width: 340px) {
+  .landing header .brand span {
+    display: none;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1340px) {
+  .roomLinks .languagePicker span,
+  .roomLinks .languagePicker svg:last-of-type,
+  .homeLinks .languagePicker span,
+  .homeLinks .languagePicker svg:last-of-type {
+    display: none;
+  }
+  .landing header .homeWrap,
+  header .wrap {
+    width: 95%;
+  }
+  .homeLinks,
+  .roomLinks {
+    gap: 5px;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1180px) {
+  header .brand span {
+    font-size: 1.05rem;
+  }
+  .roomLinks .outline,
+  .homeLinks .outline {
+    padding-inline: 10px;
+  }
+  header .wrap nav {
+    gap: 14px;
+  }
+}
+
+/* Only change the unmarked squares. Keep recent moves, checks and picks distinct. */
+:root .sq:not(.recent, .picked, .check) {
+  background-color: var(--square-light);
+}
+:root .sq.dark:not(.recent, .picked, .check) {
+  background-color: var(--square-dark);
+}
+:root[data-board="walnut"] .sq:not(.recent, .picked, .check) {
+  background-image:
+    repeating-linear-gradient(3deg, #56270009 0 1px, transparent 2px 6px),
+    linear-gradient(110deg, #fff1, transparent 58%, #5f30100d);
+}
+.sq:not(.dark) :is(.rank, .file) {
+  color: #333e42;
+}
+.sq.dark :is(.rank, .file) {
+  color: #fff;
+  text-shadow: 0 1px 2px #101712ad;
+}
+.sq:is(.picked, .recent, .check) :is(.rank, .file) {
+  color: #372a1b;
+  text-shadow: none;
+}
+.sq .piece[data-piece-set] {
+  filter: drop-shadow(0 1px 1px #07120938) drop-shadow(0 0 0.6px #fff9);
+}
+:root[data-board="midnight"] .sq.dark:is(.target, .capture)::after {
+  border-color: #e4faeaaf;
+}
+:root[data-board="midnight"] .sq.dark.target::after {
+  background: #e4faeaaf;
+}
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* The board and clock keep their layout when native full screen is unavailable. */
+.expandBoard {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  color: var(--primary);
+  background: var(--soft);
+  border-radius: 10px;
+}
+.player .line:first-child {
+  margin-inline-end: auto;
+  min-width: 0;
+}
+.player .turn {
+  flex: none;
+}
+.player .clock {
+  flex: none;
+}
+.player .color {
+  flex: none;
+}
+.boardOnly,
+.boardOnly body {
+  overflow: hidden;
+}
+.play.expandedBoard {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--canvas);
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: max(6px, env(safe-area-inset-top)) 6px
+    max(6px, env(safe-area-inset-bottom));
+  --full-width: min(100%, max(260px, calc(100dvh - 194px)));
+}
+.expandedBoard .boardCard {
+  width: var(--full-width);
+  padding: 0;
+  margin-block-start: auto;
+  border: none;
+  box-shadow: none;
+  background: none;
+}
+.expandedBoard .player {
+  min-height: 54px;
+}
+.expandedBoard .expandBoard {
+  width: 42px;
+  height: 42px;
+}
+.expandedBoard aside {
+  width: var(--full-width);
+  margin-block-end: auto;
+  display: block;
+}
+.expandedBoard aside > :not(.moves),
+.expandedBoard .moves > :is(.list, .cardHead) {
+  display: none;
+}
+.expandedBoard .moves {
+  box-shadow: none;
+  background: none;
+  border: none;
+}
+.expandedBoard .moves .controls {
+  display: none;
+}
+.expandedBoard .moves .gameActions {
+  padding: 5px 0;
+  min-height: 52px;
+  border: 0;
+}
+.expandedBoard .checkin {
+  padding-block: 3px;
+}
+.expandedBoard:has(.checkin) {
+  --full-width: min(100%, max(260px, calc(100dvh - 228px)));
+}
+@media (max-width: 460px) {
+  .player.row {
+    gap: 6px;
+  }
+  .player .expandBoard {
+    width: 32px;
+    height: 36px;
+  }
+  .player .line b {
+    font-size: 14px;
+  }
+  .player .clock {
+    min-width: 74px;
+    padding-inline: 5px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .play.expandedBoard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(29vw, 220px);
+    padding: 4px 12px;
+    gap: 10px;
+  }
+  .expandedBoard .boardCard {
+    width: min(100%, calc(100dvh - 90px));
+    justify-self: center;
+    margin: auto;
+  }
+  .expandedBoard .player {
+    min-height: 40px;
+    gap: 4px;
+  }
+  .expandedBoard .player .turn,
+  .expandedBoard .player .color {
+    display: none;
+  }
+  .expandedBoard .player .expandBoard {
+    height: 36px;
+    width: 36px;
+  }
+  .expandedBoard aside {
+    width: 100%;
+    margin: auto;
+  }
+  .expandedBoard .moves .gameActions {
+    flex-direction: column;
+  }
+  .expandedBoard .gameActions > button {
+    flex: none;
+    width: 100%;
+  }
+  .expandedBoard .moves .controls {
+    display: flex;
+    padding-inline: 0;
+    gap: 0;
+  }
+  .expandedBoard:has(.checkin) .boardCard {
+    width: min(100%, calc(100dvh - 140px));
+  }
+}
+
+/* Night palette, independent of the selected chessboard. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #101c19;
+  --surface: #192b25;
+  --panel-tint: #1f352d;
+  --ink: #f1f6ed;
+  --sub: #b1c7bb;
+  --primary: #89dfb0;
+  --solid-green: #137449;
+  --line: #364e44;
+  --soft: #264838;
+  color: var(--ink);
+  background: var(--canvas);
+}
+[data-theme="dark"] :is(.landing, .resources) {
+  --deep: var(--ink);
+  --edge: var(--line);
+  color: var(--ink);
+  background-color: var(--canvas);
+}
+[data-theme="dark"]
+  :is(
+    header,
+    .card,
+    dialog,
+    .awardActions,
+    .languagePicker option,
+    .learnLinks,
+    .outline,
+    .pieceChoices button,
+    .openingChoices button
+  ) {
+  background-color: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .landing header {
+  background: var(--canvas);
+  border-color: var(--line);
+}
+[data-theme="dark"] .intro h1,
+[data-theme="dark"] .byline strong {
+  color: var(--ink);
+}
+[data-theme="dark"] .heroArt::before {
+  background: radial-gradient(closest-side, #496e4e, #1b3529 70%, transparent);
+}
+[data-theme="dark"]
+  :is(
+    .intro em,
+    .heroButtons .practiceAction,
+    .landing .learnLinks a[aria-current],
+    .gameSound,
+    .homeResources,
+    .languagePicker,
+    .settingsButton,
+    .privateNote svg,
+    .roomLinks .outline,
+    .homeLinks .outline,
+    .learnLinks a:hover,
+    .about .opening,
+    .privacy h3,
+    .mapTabs .lucide,
+    .myturn strong,
+    .arenaStrip .line,
+    .stage h4,
+    .won,
+    .ready,
+    .end .link,
+    .summary,
+    .openingChoices button span,
+    .guideSteps summary svg,
+    .steps span
+  ) {
+  color: var(--primary);
+}
+[data-theme="dark"] .landing .learnLinks a[aria-current] {
+  box-shadow: inset 0 -3px var(--primary);
+}
+[data-theme="dark"]
+  :is(
+    .landing .intro .privateNote,
+    .intro p,
+    .about p,
+    .homeFooter,
+    .byline,
+    .resources p,
+    .guideList dd,
+    .scoreTypes dd,
+    .speedList dd,
+    .meta,
+    .muted,
+    .modeChoice,
+    .eventInfo,
+    .checkin,
+    .mapTabs button,
+    .leagueTitle .lucide,
+    .fixture strong,
+    .fixture svg,
+    .focusTip,
+    nav button,
+    td,
+    th,
+    .icon
+  ) {
+  color: var(--sub);
+}
+[data-theme="dark"]
+  :is(
+    .how,
+    .ruleBand,
+    .privacy,
+    .lessonJumps,
+    .tag,
+    .notation:nth-child(odd),
+    .rankPick.highScore,
+    .mapCenter strong,
+    .mapTabs button span,
+    th,
+    .roundBlock h4,
+    .ruleChoices button,
+    .buttonPath span,
+    .moveSequence button,
+    .signature,
+    .steps span,
+    .clock,
+    .mine
+  ) {
+  background-color: var(--panel-tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"]
+  :is(
+    .mapTabs button[aria-pressed="true"]:not(:disabled),
+    .mapTabs button:hover:not(:disabled),
+    .mapTabs button[aria-pressed="true"] span,
+    .turn,
+    .tag.live,
+    .mine,
+    .myturn,
+    .mapPair:hover .mapCenter strong,
+    .homeAction,
+    .categories button[aria-pressed="true"],
+    .choices button:hover,
+    .categories button:hover,
+    .ruleChoices button:hover,
+    .openingChoices button[aria-pressed="true"],
+    .lessonJumps a:hover,
+    .icon:hover:not(:disabled),
+    .switch:hover,
+    .gameSound:hover,
+    .outline:hover:not(:disabled),
+    .mineToggle:hover,
+    .fixture:hover,
+    .learnLinks a:hover
+  ) {
+  background: var(--soft);
+  color: var(--primary);
+}
+[data-theme="dark"] .resources .lessonJumps a {
+  color: var(--sub);
+}
+[data-theme="dark"]
+  :is(
+    .primary,
+    .primary:hover:not(:disabled),
+    .choices button[aria-pressed="true"],
+    .mineToggle[aria-pressed="true"]:not(:disabled),
+    .pieceChoices button[aria-pressed="true"],
+    .ruleChoices button[aria-pressed="true"],
+    .resources .lessonJumps a[aria-current],
+    .moveSequence button[aria-pressed="true"],
+    .identity .lucide
+  ) {
+  background: var(--solid-green);
+  color: #fff;
+  border-color: #53b78b;
+}
+[data-theme="dark"] .primary:hover:not(:disabled) {
+  background: #0e6641;
+}
+[data-theme="dark"] .clock.running {
+  color: #142b1f;
+  background: #a0e8c1;
+}
+[data-theme="dark"] .clock.running.low {
+  color: white;
+  background: #b92942;
+}
+[data-theme="dark"] .toast {
+  background: #d6f1db;
+  color: #122a1d;
+}
+[data-theme="dark"] .ready {
+  color: var(--primary) !important;
+}
+[data-theme="dark"]
+  :is(
+    .speed small,
+    .resultsPdf p[role="alert"],
+    .resign,
+    .resign:hover:not(:disabled)
+  ) {
+  color: #ffaaa3;
+}
+[data-theme="dark"] .gold {
+  color: #f6cb70;
+}
+[data-theme="dark"]
+  :is(
+    .step,
+    .steps > div + div,
+    .pieceChoices button,
+    .modeChoice,
+    .guideList > div + div,
+    .speedList > div + div,
+    .choices button,
+    .categories button,
+    .matchMap button,
+    .openingChoices button,
+    .lessonText,
+    .byline,
+    .outline
+  ) {
+  border-color: var(--line);
+}
+[data-theme="dark"]
+  :is(input, label select, .speedToggle, #avatarOptions:not([hidden])) {
+  background-color: var(--panel-tint);
+  color: var(--ink);
+  border-color: #526c60;
+}
+[data-theme="dark"] input::placeholder {
+  color: #adc2b6;
+}
+[data-theme="dark"] label:not(.languagePicker) select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%2389dfb0' stroke-width='2'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] .piece:not(.sq .piece) {
+  filter: drop-shadow(0 0 1px #effff7bb);
+}
+[data-theme="dark"] .stone.black {
+  border-color: #b3cabf;
+}
+[data-theme="dark"] .lessonStatus .icon {
+  color: white;
+}
+@media (min-width: 1001px) {
+  [data-theme="dark"] .landing .learnLinks {
+    background: none;
+  }
+}

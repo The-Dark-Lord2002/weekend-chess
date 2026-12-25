@@ -1,6 +1,7 @@
 import { LanguagePicker, useLanguage } from "./Language";
 import React from "react";
 import { Avatar, Piece } from "./art";
+import { SettingsButton } from "./Settings";
 import { Learn } from "./Learn";
 import { SiteGuide } from "./SiteGuide";
 import {
@@ -84,6 +85,7 @@ export function Landing({ page, show, children, practice }) {
             )}
           </div>
           <div className="homeLinks line">
+            <SettingsButton show={show} />
             <LanguagePicker />
             <button
               className="outline"
@@ -152,7 +154,7 @@ export function Landing({ page, show, children, practice }) {
       </main>
       {!about && (
         <footer className="homeWrap row homeFooter">
-          <span>Weekend Chess</span>
+          <span>Weekend Chess · v1.0</span>
           <a href="#about">{t("About Weekend Chess")}</a>
         </footer>
       )}
