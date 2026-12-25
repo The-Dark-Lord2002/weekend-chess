@@ -356,5 +356,16 @@
   "You won!": "你赢了！",
   "You lost": "你输了",
   "Victory": "胜利",
-  "Defeat": "落败"
+  "Defeat": "落败",
+  "Tournament complete": "比赛结束",
+  "Final standings": "最终排名",
+  "Your award": "你的奖杯",
+  "View awards": "查看奖杯",
+  "Replay ceremony": "重播颁奖典礼",
+  "Gold cup": "金杯",
+  "Silver cup": "银杯",
+  "Bronze cup": "青铜杯",
+  "Copper cup": "红铜杯",
+  "Iron cup": "铁杯",
+  "Players eliminated in the same knockout round share a place.": "同一轮淘汰赛出局的棋手并列排名。"
 }

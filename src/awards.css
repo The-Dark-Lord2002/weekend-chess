@@ -1,0 +1,229 @@
+.awards {
+  overflow: hidden;
+  border-radius: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 14px #18382910;
+  container-type: inline-size;
+}
+.awardStage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(18px, 3cqw, 28px) 2% 0;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 95%, #ffdc7f36, transparent 56%),
+    radial-gradient(ellipse at bottom, #207856, #0d4435 60%, #092e26);
+}
+.awardStage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(#ffffff09 0 25%, transparent 0 50%)
+    center/56px 56px;
+  mask-image: linear-gradient(90deg, black, transparent 42% 58%, black);
+  z-index: -1;
+}
+.awardStage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+.awardStage h2 {
+  margin: 0 0 12px;
+  font:
+    660 clamp(21px, 4.6cqw, 34px)/1.2 "Result Serif",
+    Georgia,
+    serif;
+  color: #ffefb8;
+  text-shadow: 0 2px 6px #00261b;
+}
+.podium {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(3px, 1cqw, 10px);
+  margin: 0 auto;
+  max-width: 760px;
+}
+.podiumPlace {
+  flex: 1;
+  max-width: 50%;
+  min-width: 0;
+  --metal: #ffde7c;
+  --base: clamp(42px, 7cqw, 64px);
+  --cup-size: 154px;
+}
+.podiumPlace.silver {
+  order: -1;
+  --metal: #d3e6fa;
+  --base: clamp(23px, 4cqw, 40px);
+  --cup-size: 124px;
+}
+.podiumPlace.bronze {
+  --metal: #ffb47c;
+  --base: 10px;
+  --cup-size: 110px;
+}
+.wcCup {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: auto;
+  aspect-ratio: 160/156;
+}
+.podiumPlace > .wcCup {
+  position: relative;
+  z-index: 1;
+  margin: 0 auto -4px;
+  width: min(91%, var(--cup-size));
+  filter: drop-shadow(0 5px 5px #06190c66)
+    drop-shadow(0 0 13px color-mix(in srgb, var(--metal) 32%, transparent));
+}
+.podiumPlace:not(.gold) > .wcCup {
+  width: min(74%, var(--cup-size));
+}
+.podiumStep {
+  border-radius: 10px 10px 0 0;
+  border-top: 4px solid var(--metal);
+  padding: clamp(9px, 1.6cqw, 15px) 5px 0;
+  background: linear-gradient(
+    color-mix(in srgb, var(--metal) 18%, #092f26),
+    #082b24
+  );
+  color: var(--metal);
+  box-shadow: inset 0 0 0 1px #fff2;
+  overflow-wrap: anywhere;
+}
+.cupTitle {
+  display: block;
+  font-size: clamp(11px, 1.8cqw, 14px);
+  font-weight: 700;
+}
+.podiumNames {
+  margin-top: 4px;
+  color: #fff;
+  font:
+    800 clamp(13px, 2.8cqw, 20px)/1.25 Manrope,
+    system-ui,
+    sans-serif;
+  max-height: 4em;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+/* Shared bronze is common in knockouts. Keep the podium steps aligned. */
+.podium:has(.podiumNames bdi:nth-child(2)) .podiumNames {
+  min-height: 2.5em;
+}
+.podiumNames bdi {
+  display: block;
+}
+.placeNumber {
+  display: block;
+  font:
+    730 clamp(23px, 4.5cqw, 38px)/1.15 "Result Serif",
+    Georgia,
+    serif;
+  padding-block: 4px var(--base);
+}
+.awardActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 24px;
+  background: white;
+  padding: 14px 22px;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 20px 20px;
+}
+.personalCup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline-end: auto;
+}
+.personalCup .wcCup {
+  width: 46px;
+}
+.personalCup span {
+  font-size: 13px;
+  color: var(--sub);
+}
+.personalCup strong {
+  display: block;
+  font-size: 17px;
+}
+.awardRank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  font-weight: 700;
+  min-width: 58px;
+}
+.awards ~ .bracket {
+  margin-top: 20px;
+}
+@container (max-width: 570px) {
+  .awardActions {
+    gap: 8px 18px;
+    padding: 12px;
+  }
+  .personalCup {
+    width: 100%;
+    justify-content: center;
+    border-bottom: 1px solid var(--line);
+    padding-block-end: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .awardRank {
+    flex-direction: column-reverse;
+    gap: 0;
+    min-width: 25px;
+  }
+  .awardRank .wcCup {
+    width: 25px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .podiumPlace {
+    animation: podiumLift 0.62s cubic-bezier(0.16, 0.76, 0.32, 1) var(--delay)
+      both;
+  }
+  .podiumPlace > .wcCup {
+    animation: raiseCup 0.76s cubic-bezier(0.2, 0.82, 0.22, 1) var(--delay) both;
+  }
+  .awardRank .wcCup {
+    animation: raiseCup 0.48s ease-out var(--row-delay) both;
+  }
+}
+@keyframes podiumLift {
+  from {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes raiseCup {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-7px) scale(1.055);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

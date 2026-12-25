@@ -356,5 +356,16 @@
   "You won!": "Você venceu!",
   "You lost": "Você perdeu",
   "Victory": "Vitória",
-  "Defeat": "Derrota"
+  "Defeat": "Derrota",
+  "Tournament complete": "Torneio encerrado",
+  "Final standings": "Classificação final",
+  "Your award": "Seu prêmio",
+  "View awards": "Ver prêmios",
+  "Replay ceremony": "Rever a cerimônia",
+  "Gold cup": "Taça de ouro",
+  "Silver cup": "Taça de prata",
+  "Bronze cup": "Taça de bronze",
+  "Copper cup": "Taça de cobre",
+  "Iron cup": "Taça de ferro",
+  "Players eliminated in the same knockout round share a place.": "Quem for eliminado na mesma rodada do mata-mata divide a mesma colocação."
 }

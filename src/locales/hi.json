@@ -356,5 +356,16 @@
   "You won!": "आप जीत गए!",
   "You lost": "आप हार गए",
   "Victory": "जीत",
-  "Defeat": "हार"
+  "Defeat": "हार",
+  "Tournament complete": "टूर्नामेंट समाप्त",
+  "Final standings": "अंतिम स्थान तालिका",
+  "Your award": "आपका पुरस्कार",
+  "View awards": "पुरस्कार देखें",
+  "Replay ceremony": "समारोह फिर से देखें",
+  "Gold cup": "स्वर्ण कप",
+  "Silver cup": "रजत कप",
+  "Bronze cup": "कांस्य कप",
+  "Copper cup": "तांबे का कप",
+  "Iron cup": "लोहे का कप",
+  "Players eliminated in the same knockout round share a place.": "एक ही नॉकआउट दौर में बाहर होने वाले खिलाड़ियों को समान स्थान मिलता है।"
 }

@@ -43,17 +43,9 @@ export function useMatchEffects({ league, me, board, champion, sounds }) {
   return { ...result, dismiss: () => setResult(null) };
 }
 
-export function ResultNotice({ result, league, me }) {
-  const { t, language } = useLanguage();
+export function Fireworks() {
   const canvas = useRef();
-  const { outcome, game, champion, dismiss } = result;
-  const title = outcome === "champion";
-  const lost = outcome === "loss";
-  const name = league.players.find(
-    (p) => p.id === (title ? me : winner(game)),
-  )?.name;
   useEffect(() => {
-    if (lost) return;
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     if (!window.CanvasRenderingContext2D || motion?.matches) return;
     const stop = launchFireworks(canvas.current);
@@ -62,14 +54,25 @@ export function ResultNotice({ result, league, me }) {
       motion?.removeEventListener?.("change", stop);
       stop();
     };
-  }, [lost]);
+  }, []);
+  return <canvas aria-hidden="true" ref={canvas} />;
+}
+
+export function ResultNotice({ result, league, me }) {
+  const { t, language } = useLanguage();
+  const { outcome, game, champion, dismiss } = result;
+  const title = outcome === "champion";
+  const lost = outcome === "loss";
+  const name = league.players.find(
+    (p) => p.id === (title ? me : winner(game)),
+  )?.name;
 
   return (
     <div
       className={lost ? "matchNotice defeat" : "matchNotice celebration"}
       dir={direction(language)}
     >
-      {!lost && <canvas aria-hidden="true" ref={canvas} />}
+      {!lost && <Fireworks />}
       <div
         role="status"
         aria-live="polite"

@@ -356,5 +356,16 @@
   "You won!": "¡Ganaste!",
   "You lost": "Has perdido",
   "Victory": "Victoria",
-  "Defeat": "Derrota"
+  "Defeat": "Derrota",
+  "Tournament complete": "Torneo finalizado",
+  "Final standings": "Clasificación final",
+  "Your award": "Tu premio",
+  "View awards": "Ver premios",
+  "Replay ceremony": "Repetir la ceremonia",
+  "Gold cup": "Copa de oro",
+  "Silver cup": "Copa de plata",
+  "Bronze cup": "Copa de bronce",
+  "Copper cup": "Copa de cobre",
+  "Iron cup": "Copa de hierro",
+  "Players eliminated in the same knockout round share a place.": "Los jugadores eliminados en la misma ronda comparten puesto."
 }

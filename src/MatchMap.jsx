@@ -231,7 +231,7 @@ export function MatchMap({
         <div className="row cardHead">
           <h3>
             <Trophy />
-            {t("Total points")}
+            {league.champion ? t("Final standings") : t("Total points")}
           </h3>
           <span className="muted">{t("Pts")}</span>
         </div>
@@ -241,9 +241,7 @@ export function MatchMap({
               key={p.id}
               className={
                 "rankPick " +
-                (leader.points > 0 && p.points === leader.points
-                  ? "highScore"
-                  : "")
+                (leader.points > 0 && p.rank === 1 ? "highScore" : "")
               }
               aria-pressed={p.id === player}
               onClick={() => filterPlayer(p.id === player ? "" : p.id)}

@@ -11,7 +11,6 @@ import {
   Copy,
   Crown,
   ChartNoAxesColumn,
-  Plus,
   Swords,
   Users,
   X,
@@ -38,6 +37,9 @@ import {
 } from "./Tournament";
 import { isDone, swissMax } from "./competition";
 import { Brand, Landing, GameChoices, MyGames } from "./Landing";
+import { awardsReady, finalStandings } from "./awardRules";
+import { Awards, useAwardsPage } from "./Awards";
+import { Cup } from "./Cup";
 import { MatchMap } from "./MatchMap";
 import { useMatchEffects } from "./MatchEffects";
 import { useSounds } from "./sound";
@@ -45,6 +47,7 @@ import "./style.css";
 import "./home.css";
 import "./map.css";
 import "./languages.css";
+import "./awards.css";
 
 const prefix = "wc2:";
 const get = (key) => JSON.parse(localStorage.getItem(prefix + key) || "null");
@@ -505,25 +508,28 @@ function App() {
   const avatar = (id) => (
     <Avatar index={league.players.findIndex((p) => p.id === id)} />
   );
-  const ranked = standings(league);
+  const awards = awardsReady(league);
+  const scores = standings(league);
+  const ranked = awards ? finalStandings(league, scores) : scores;
   const completed = league.games.filter((g) => g.result && !g.void).length;
   const done = isDone(league);
-  const champions = league.champion
-    ? [who(league.champion)]
-    : ranked.filter((p) => p.rank === 1);
+  const champions = ranked.filter((p) => p.rank === 1);
   const result = useMatchEffects({
     league: landing ? null : league,
     board: page === "Play" ? game?.id : null,
     me,
     sounds,
     champion:
-      !duel &&
+      awards &&
       !isDemo &&
-      done &&
-      completed > 0 &&
       champions.some((p) => p.id === me) &&
       (champions.length > 1 ? "Joint champions" : "League champion"),
   });
+  useAwardsPage(
+    !landing && awards ? league.code : null,
+    Boolean(result || modal),
+    setPage,
+  );
   const roomTitle = duel
     ? lobby
       ? t("1 vs 1 duel")
@@ -543,7 +549,7 @@ function App() {
   if (restoring)
     return <div className="loading">{t("Opening your game…")}</div>;
   function table(short = false) {
-    if (league.playoffs || (league.groups && !short))
+    if ((!awards || short) && (league.playoffs || (league.groups && !short)))
       return <Bracket l={league} who={who} openGame={openGame} short={short} />;
     if (league.groups && short)
       return (
@@ -613,7 +619,12 @@ function App() {
       <section className={"card ranks " + (short ? "compact" : "")}>
         <div className="cardHead row">
           <h3>
-            <Trophy /> {short ? t("Standings") : t("League standings")}
+            <Trophy />{" "}
+            {short
+              ? t("Standings")
+              : awards
+                ? t("Final standings")
+                : t("League standings")}
           </h3>
           {short ? (
             <button className="link" onClick={() => setPage("Standings")}>
@@ -647,8 +658,17 @@ function App() {
             {ranked.slice(0, short ? 4 : ranked.length).map((p, i) => (
               <tr key={p.id} className={p.id === me ? "mine" : ""}>
                 <td>
-                  {done && completed > 0 && p.rank === 1 ? (
-                    <Crown className="gold" />
+                  {awards && !short ? (
+                    <span
+                      className="awardRank"
+                      dir="ltr"
+                      style={{
+                        "--row-delay": Math.min(i, 12) * 0.055 + 1.65 + "s",
+                      }}
+                    >
+                      {p.rank}
+                      <Cup rank={p.rank} />
+                    </span>
                   ) : (
                     p.rank
                   )}
@@ -672,19 +692,25 @@ function App() {
             ))}
           </tbody>
         </table>
-        {!short && (
+        {!short && league.champion ? (
           <p className="foot">
-            {league.scoring === "chess"
-              ? t("Win 1 · Draw ½ · Loss 0.")
-              : t("Win 3 · Draw 1 · Loss 0.")}{" "}
-            {league.format === "swiss" &&
-              t(
-                "A bye earns a win’s points. The first tiebreak is Buchholz (BH), the sum of opponents’ points.",
-              )}{" "}
-            {t(
-              "Ties then go to the most wins, followed by points in games between the tied players. If still tied, players share the rank.",
-            )}
+            {t("Players eliminated in the same knockout round share a place.")}
           </p>
+        ) : (
+          !short && (
+            <p className="foot">
+              {league.scoring === "chess"
+                ? t("Win 1 · Draw ½ · Loss 0.")
+                : t("Win 3 · Draw 1 · Loss 0.")}{" "}
+              {league.format === "swiss" &&
+                t(
+                  "A bye earns a win’s points. The first tiebreak is Buchholz (BH), the sum of opponents’ points.",
+                )}{" "}
+              {t(
+                "Ties then go to the most wins, followed by points in games between the tied players. If still tied, players share the rank.",
+              )}
+            </p>
+          )
         )}
       </section>
     );
@@ -903,7 +929,7 @@ function App() {
                 </div>
               </section>
             )}
-            {done && !duel && completed > 0 && (
+            {awards && page !== "Standings" && !result && (
               <section className="victory">
                 <div className="line">
                   <Trophy />
@@ -923,10 +949,13 @@ function App() {
                 </b>
                 <button
                   className="outline"
-                  onClick={() => show("Create tournament")}
+                  onClick={() => {
+                    setPage("Standings");
+                    window.scrollTo(0, 0);
+                  }}
                 >
-                  <Plus />
-                  {t("New season")}
+                  <Trophy />
+                  {t("View awards")}
                 </button>
               </section>
             )}
@@ -1135,7 +1164,20 @@ function App() {
                 setFilter={setMapFilter}
               />
             ) : page === "Standings" ? (
-              table()
+              <>
+                {awards && (
+                  <Awards
+                    key={league.code}
+                    ranked={ranked}
+                    me={me}
+                    newSeason={() => show("Create tournament")}
+                  />
+                )}
+                {table()}
+                {awards && league.playoffs && (
+                  <Bracket l={league} who={who} openGame={openGame} />
+                )}
+              </>
             ) : (
               <DuelHistory
                 key={league.code}
