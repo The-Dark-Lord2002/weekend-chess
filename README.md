@@ -2,7 +2,11 @@
 
 [Play online](https://weekend-chess-club.silkymaple1024.chatgpt.site/) · [Local practice](https://weekend-chess-club.silkymaple1024.chatgpt.site/#practice)
 
-The public home page lets you **Create game**, **Join game** with an invite link or code, or reopen a saved seat in **My games**. The home page never lists other players’ rooms. For a local practice board, choose **Create game** and **Practice on this device**.
+The public home page lets you **Create game**, **Join game** with an invite link or code, or reopen a saved seat in **My games**. The home page never lists other players’ rooms. Choose **Practice** on the home page to play both sides on this device and explore the example season.
+
+Use the globe on the home page, invitation form or game screen to switch between English, Spanish, French, Portuguese, Simplified Chinese, Hindi, Arabic, Persian and Japanese. The site uses your browser languages until you choose a language. Your choice is saved in this browser and does not affect the other players.
+
+New duels and leagues expire one hour after creation if the host is still the only player. The server checks the deadline even if you close the page. A second player joining cancels the deadline. The rule does not retroactively close older rooms. Expiry blocks access and does not erase the database row.
 
 For a duel, select **Create game** and **1 vs 1 duel**, choose your color or leave it random and share the invitation with one friend. The board opens when your friend joins. An accepted rematch swaps colors and keeps the match history. Duel results never affect league points.
 
@@ -11,7 +15,7 @@ For a duel, select **Create game** and **1 vs 1 duel**, choose your color or lea
 1. Select **Create game**, then **Tournament** and choose the format and capacity, up to 32 players including the organizer. Try **Swiss**, **30 players**, **6 rounds** and **Rapid 10+0** for a university event. This schedules 90 games across 15 boards. Budget at least two hours plus check-in and breaks.
 2. Share **Copy invite link** only with your group. It allows a visitor to claim an open seat. Each player should save **My seat → Copy private link** in a password manager. The private link signs you in on another device. Do not send it to the group.
 3. When everyone has joined, select **Start league**. You can also confirm a smaller roster before play. For a no-show after pairings, the host can open an unstarted board and record a forfeit.
-4. Open **Schedule** to play or spectate. For timed matches, both players select **Ready to play**. The first check-in lasts two minutes, or seven days for daily games. Once both are ready, a four-second countdown precedes White’s clock. In an arena, entering the queue is your check-in.
+4. Open **Match map** to compare points, filter pairings by player or round, and watch live boards. Select a completed game to review its moves. League members can watch each other, and only the paired players can move. For knockout events, the bracket in **Standings** determines who advances. **Schedule** lists the fixtures. For timed matches, both players select **Ready to play**. The first check-in lasts two minutes, or seven days for daily games. Once both are ready, a four-second countdown precedes White’s clock. In an arena, entering the queue is your check-in.
 5. The clock runs on the server even when you close the page. A flag is recorded on the next server request. A move must reach the server before time runs out. Short controls are sensitive to lag and best for casual play.
 
 ### Formats

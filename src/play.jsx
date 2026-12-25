@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownUp,
@@ -50,6 +51,7 @@ export function Play({
   duel,
   next,
 }) {
+  const { t } = useLanguage();
   const [flip, setFlip] = useState(g.black === me),
     [selected, select] = useState(null);
   const [promotion, promote] = useState(null),
@@ -119,23 +121,23 @@ export function Play({
           {avatar(id)}
           <b>
             {who(id).name}
-            {id === me ? " (you)" : ""}
+            {id === me ? " " + t("(you)") : ""}
           </b>
           <span className="color">
             <i className={"stone " + color} />
-            {color}
+            {t(color)}
           </span>
         </div>
         {turn && (
           <span className="turn">
             <i />
             {chess.inCheck()
-              ? "In check"
+              ? t("In check")
               : ply < count
-                ? "Review"
+                ? t("Review")
                 : id === me
-                  ? "Your turn"
-                  : "To move"}
+                  ? t("Your turn")
+                  : t("To move")}
           </span>
         )}
         {timed && !g.result && (
@@ -157,7 +159,7 @@ export function Play({
     <div className="play">
       <section className="card boardCard">
         {player(flip ? "white" : "black")}
-        <div className="board" aria-label="Chessboard">
+        <div dir="ltr" className="board" aria-label={t("Chessboard")}>
           {Array.from({ length: 64 }, (_, i) => {
             const n = flip ? 63 - i : i,
               file = "abcdefgh"[n % 8],
@@ -171,12 +173,14 @@ export function Play({
                 key={sq}
                 data-square={sq}
                 aria-label={
-                  sq +
-                  (p
-                    ? " " +
-                      (p.color === "w" ? "white " : "black ") +
-                      names[p.type]
-                    : "")
+                  p
+                    ? sq +
+                      " " +
+                      t("{color} {piece}", {
+                        color: t(p.color === "w" ? "white" : "black"),
+                        piece: t(names[p.type]),
+                      })
+                    : sq
                 }
                 className={[
                   "sq",
@@ -210,11 +214,13 @@ export function Play({
           {promotion && (
             <div className="promote">
               <div className="card">
-                <h3>Promote pawn</h3>
+                <h3>{t("Promote pawn")}</h3>
                 {["q", "r", "b", "n"].map((type) => (
                   <button
                     key={type}
-                    aria-label={"Promote to " + names[type]}
+                    aria-label={t("Promote to {piece}", {
+                      piece: t(names[type]),
+                    })}
                     onClick={() => {
                       act({ type: "move", ...promotion, promotion: type });
                       promote(null);
@@ -224,7 +230,7 @@ export function Play({
                   </button>
                 ))}
                 <button className="link" onClick={() => promote(null)}>
-                  Cancel
+                  {t("Cancel")}
                 </button>
               </div>
             </div>
@@ -245,18 +251,18 @@ export function Play({
           <div className="row cardHead">
             <h3>
               <History />
-              Move history
+              {t("Move history")}
             </h3>
             <div className="line">
               {isDemo && (
                 <Tool
-                  label="Reset board"
+                  label={t("Reset board")}
                   icon={RotateCcw}
                   onClick={() => show("Reset board")}
                 />
               )}
               <Tool
-                label="Flip board"
+                label={t("Flip board")}
                 icon={ArrowDownUp}
                 onClick={() => setFlip(!flip)}
               />
@@ -266,11 +272,11 @@ export function Play({
             {!count && (
               <div className="empty">
                 <Swords />
-                White moves first
+                {t("White moves first")}
               </div>
             )}
             {Array.from({ length: Math.ceil(count / 2) }, (_, i) => (
-              <div className="notation" key={i}>
+              <div dir="ltr" className="notation" key={i}>
                 <span>{i + 1}.</span>
                 {history.slice(2 * i, 2 * i + 2).map((m, j) => {
                   const pos = 2 * i + j + 1;
@@ -292,27 +298,27 @@ export function Play({
               </div>
             ))}
           </div>
-          <div className="controls">
+          <div dir="ltr" className="controls">
             <Tool
-              label="First position"
+              label={t("First position")}
               icon={ChevronFirst}
               onClick={() => jump(0)}
               disabled={!ply}
             />
             <Tool
-              label="Previous move"
+              label={t("Previous move")}
               icon={ChevronLeft}
               onClick={() => jump(ply - 1)}
               disabled={!ply}
             />
             <Tool
-              label="Next move"
+              label={t("Next move")}
               icon={ChevronRight}
               onClick={() => jump(ply + 1)}
               disabled={ply === count}
             />
             <Tool
-              label="Latest position"
+              label={t("Latest position")}
               icon={ChevronLast}
               onClick={() => jump(count)}
               disabled={ply === count}
@@ -321,22 +327,22 @@ export function Play({
           <div className="gameActions">
             {ply < count ? (
               <button className="primary" onClick={() => jump(count)}>
-                Return to latest position
+                {t("Return to latest position")}
               </button>
             ) : g.result ? (
               <div className="end">
                 <b>
-                  {g.result} · {g.reason}
+                  <bdi dir="ltr">{g.result}</bdi> · {t(g.reason)}
                 </b>
                 <button className="link" onClick={next}>
-                  {duel ? "History" : "Schedule"} <ChevronRight />
+                  {duel ? t("History") : t("Schedule")} <ChevronRight />
                 </button>
               </div>
             ) : !mine ? (
-              <span>Watching this game</span>
+              <span>{t("Watching this game")}</span>
             ) : !started ? (
               <span className="muted">
-                {g.clock ? "Get ready…" : "Check in below the board"}
+                {g.clock ? t("Get ready…") : t("Check in below the board")}
               </span>
             ) : g.offer && g.offer !== me ? (
               <>
@@ -345,14 +351,14 @@ export function Play({
                   className="primary"
                   onClick={() => act({ type: "accept" })}
                 >
-                  Accept draw
+                  {t("Accept draw")}
                 </button>
                 <button
                   className="outline"
                   disabled={blocked}
                   onClick={() => act({ type: "decline" })}
                 >
-                  Decline
+                  {t("Decline")}
                 </button>
               </>
             ) : (
@@ -365,7 +371,11 @@ export function Play({
                   }
                 >
                   <Handshake />
-                  {g.offer ? "Draw offered" : isDemo ? "Draw" : "Offer draw"}
+                  {g.offer
+                    ? t("Draw offered")
+                    : isDemo
+                      ? t("Draw")
+                      : t("Offer draw")}
                 </button>
                 <button
                   className="outline resign"
@@ -373,7 +383,7 @@ export function Play({
                   onClick={() => show("Resign game")}
                 >
                   <Flag />
-                  Resign
+                  {t("Resign")}
                 </button>
               </>
             )}

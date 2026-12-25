@@ -1,8 +1,10 @@
+import { LanguagePicker, LanguageProvider, useLanguage } from "./Language";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { generateKey, remember, saved, send } from "./online.js";
 import {
   CalendarDays,
+  Network,
   ChevronDown,
   History,
   House,
@@ -29,12 +31,16 @@ import {
   Fixtures,
   Bracket,
   eventSummary,
+  useTime,
   calibrate,
 } from "./Tournament";
 import { isDone, swissMax } from "./competition";
 import { Brand, Landing, GameChoices, MyGames } from "./Landing";
+import { MatchMap } from "./MatchMap";
 import "./style.css";
 import "./home.css";
+import "./map.css";
+import "./languages.css";
 
 const prefix = "wc2:";
 const get = (key) => JSON.parse(localStorage.getItem(prefix + key) || "null");
@@ -56,11 +62,13 @@ if (recovery || inviteCode || (hash.has("room") && !saved()[initialCode]))
   history.replaceState(null, "", location.pathname);
 const nav = [
   ["Play", Swords],
+  ["Match map", Network],
   ["Standings", ChartNoAxesColumn],
   ["Schedule", CalendarDays],
 ];
 
 function Modal({ title, close, children }) {
+  const { t } = useLanguage();
   const ref = useRef();
   useEffect(() => {
     ref.current.showModal();
@@ -72,7 +80,7 @@ function Modal({ title, close, children }) {
           ? "setupDialog"
           : ""
       }
-      aria-label={title}
+      aria-label={t(title)}
       ref={ref}
       onCancel={close}
       onClick={(e) => {
@@ -81,8 +89,9 @@ function Modal({ title, close, children }) {
     >
       <div className="dialogBody">
         <div className="row">
-          <h2>{title}</h2>
-          <button className="icon" aria-label="Close" onClick={close}>
+          <h2>{t(title)}</h2>
+          {title.startsWith("Join ") && <LanguagePicker />}
+          <button className="icon" aria-label={t("Close")} onClick={close}>
             <X />
           </button>
         </div>
@@ -92,12 +101,27 @@ function Modal({ title, close, children }) {
   );
 }
 
+function InviteExpiry({ until }) {
+  const { t } = useLanguage();
+  const remaining = Math.max(0, Math.ceil((until - useTime(true, 500)) / 1000));
+  const pad = (value) => String(value).padStart(2, "0");
+  const time = pad(Math.floor(remaining / 60)) + ":" + pad(remaining % 60);
+  return (
+    <div className="inviteExpiry" role="timer">
+      <Hourglass />
+      {t("Invite expires in {time} if nobody joins.", { time })}
+    </div>
+  );
+}
+
 function App() {
+  const { t } = useLanguage();
   const [landing, setLanding] = useState(
     !hash.has("practice") || !!inviteCode || !!recovery,
   );
   const [league, setLeague] = useState(demo),
     [me, setMe] = useState(null);
+  const [mapFilter, setMapFilter] = useState({});
   const [page, setPage] = useState("Play"),
     [match, setMatch] = useState(null);
   const [modal, setModal] = useState(
@@ -189,6 +213,7 @@ function App() {
         token,
         ...(message.type === "move" ? { delta: true, rev: rev.current } : {}),
       });
+      if (data.expired) return data;
       if (data.error) {
         notify(data.error);
         return;
@@ -208,6 +233,10 @@ function App() {
     const token = data.token || credentials.current || generateKey();
     if (!data.token) credentials.current = token;
     const res = await request({ ...data, token });
+    if (res?.expired) {
+      forgetExpired(data.code, res.error);
+      return;
+    }
     if (!res) {
       setRestoring(false);
       if (data.type === "resume" && !active.current && !modal)
@@ -221,6 +250,8 @@ function App() {
     remember(l.code, {
       token,
       name: l.name,
+      duel: !!l.duel,
+      opponents: l.duel ? l.players.map((p) => p.name) : undefined,
       player: l.players.find((p) => p.id === res.player).name,
     });
     sessionStorage.setItem(roomKey, l.code);
@@ -229,6 +260,7 @@ function App() {
     receive(res);
     setReturnError("");
     setRestoring(false);
+    setMapFilter({});
     setMatch(null);
     setPage(!l.duel && isDone(l) ? "Standings" : "Play");
     close();
@@ -244,6 +276,7 @@ function App() {
     setLeague(demo());
     setLanding(!practice);
     setPage("Play");
+    setMapFilter({});
     setMatch(null);
     setReturnError("");
     setRestoring(false);
@@ -254,6 +287,12 @@ function App() {
       location.pathname + (practice ? "#practice" : ""),
     );
     window.scrollTo(0, 0);
+  }
+  function forgetExpired(code, error) {
+    remember(code, null);
+    if (active.current === code || !active.current) leaveRoom();
+    else close();
+    notify(error);
   }
   function resume(code) {
     if (saved()[code])
@@ -296,6 +335,10 @@ function App() {
           rev: rev.current,
         });
         if (stopped || active.current !== code) return;
+        if (result.expired) {
+          if (!pending.current) forgetExpired(code, result.error);
+          return;
+        }
         if (result.error) {
           setOnline(false);
           return;
@@ -326,8 +369,13 @@ function App() {
       setPage("Play");
       setModal((m) => (m === "Invite players" ? "" : m));
       const seat = saved()[league.code];
-      if (seat && seat.name !== league.name)
-        remember(league.code, { ...seat, name: league.name });
+      if (seat && (seat.name !== league.name || !seat.opponents))
+        remember(league.code, {
+          ...seat,
+          name: league.name,
+          duel: true,
+          opponents: league.players.map((p) => p.name),
+        });
     }
   }, [duel, league.code, league.games.length]);
   const activeClock = ownOpen.find((g) => g.clock && !league.control?.daily);
@@ -429,6 +477,11 @@ function App() {
   const champions = league.champion
     ? [who(league.champion)]
     : ranked.filter((p) => p.rank === 1);
+  const roomTitle = duel
+    ? lobby
+      ? t("1 vs 1 duel")
+      : league.players.map((p) => p.name).join(" " + t("vs") + " ")
+    : league.name;
   const personal = isDemo
     ? ""
     : home + "#seat=" + league.code + "." + saved()[league.code]?.token;
@@ -440,7 +493,8 @@ function App() {
     setPage("Play");
     window.scrollTo(0, 0);
   }
-  if (restoring) return <div className="loading">Opening your game…</div>;
+  if (restoring)
+    return <div className="loading">{t("Opening your game…")}</div>;
   function table(short = false) {
     if (league.playoffs || (league.groups && !short))
       return <Bracket l={league} who={who} openGame={openGame} short={short} />;
@@ -450,14 +504,17 @@ function App() {
           <div className="row cardHead">
             <h3>
               <Trophy />
-              Group stage
+              {t("Group stage")}
             </h3>
             <button className="link" onClick={() => setPage("Standings")}>
-              All groups
+              {t("All groups")}
             </button>
           </div>
           <p className="foot">
-            {league.groups.length} groups · {league.spots} playoff seats
+            {t("{n} groups · {m} playoff seats", {
+              n: league.groups.length,
+              m: league.spots,
+            })}
           </p>
         </section>
       );
@@ -467,20 +524,20 @@ function App() {
           <div className="row cardHead">
             <h3>
               <Swords />
-              Head to head
+              {t("Head to head")}
             </h3>
             <button className="link" onClick={() => setPage("Schedule")}>
-              History
+              {t("History")}
             </button>
           </div>
           <table>
             <thead>
               <tr>
                 <th></th>
-                <th>Player</th>
-                <th>W</th>
-                <th>D</th>
-                <th>L</th>
+                <th>{t("Player")}</th>
+                <th>{t("W")}</th>
+                <th>{t("D")}</th>
+                <th>{t("L")}</th>
               </tr>
             </thead>
             <tbody>
@@ -490,7 +547,7 @@ function App() {
                   <td>
                     <b>
                       {p.name}
-                      {p.id === me ? " (you)" : ""}
+                      {p.id === me ? " " + t("(you)") : ""}
                     </b>
                   </td>
                   <td>{p.w}</td>
@@ -501,7 +558,7 @@ function App() {
             </tbody>
           </table>
           <p className="foot">
-            Duel results are separate from league standings.
+            {t("Duel results are separate from league standings.")}
           </p>
         </section>
       );
@@ -509,15 +566,18 @@ function App() {
       <section className={"card ranks " + (short ? "compact" : "")}>
         <div className="cardHead row">
           <h3>
-            <Trophy /> {short ? "Standings" : "League standings"}
+            <Trophy /> {short ? t("Standings") : t("League standings")}
           </h3>
           {short ? (
             <button className="link" onClick={() => setPage("Standings")}>
-              View all
+              {t("View all")}
             </button>
           ) : (
             <span className="muted">
-              {completed} of {league.games.length} played
+              {t("{n} of {total} played", {
+                n: completed,
+                total: league.games.length,
+              })}
             </span>
           )}
         </div>
@@ -525,15 +585,15 @@ function App() {
           <thead>
             <tr>
               <th>#</th>
-              <th>Player</th>
-              {!short && <th>Played</th>}
-              <th>W</th>
-              <th>D</th>
-              <th>L</th>
+              <th>{t("Player")}</th>
+              {!short && <th>{t("Played")}</th>}
+              <th>{t("W")}</th>
+              <th>{t("D")}</th>
+              <th>{t("L")}</th>
               {!short && league.format === "swiss" && (
-                <th title="Buchholz">BH</th>
+                <th title={t("Buchholz")}>{t("BH")}</th>
               )}
-              <th>Pts</th>
+              <th>{t("Pts")}</th>
             </tr>
           </thead>
           <tbody>
@@ -551,7 +611,7 @@ function App() {
                     {avatar(p.id)}
                     <b>
                       {p.name}
-                      {p.id === me ? " (you)" : ""}
+                      {p.id === me ? " " + t("(you)") : ""}
                     </b>
                   </div>
                 </td>
@@ -568,12 +628,15 @@ function App() {
         {!short && (
           <p className="foot">
             {league.scoring === "chess"
-              ? "Win 1 · Draw ½ · Loss 0."
-              : "Win 3 · Draw 1 · Loss 0."}{" "}
+              ? t("Win 1 · Draw ½ · Loss 0.")
+              : t("Win 3 · Draw 1 · Loss 0.")}{" "}
             {league.format === "swiss" &&
-              "A bye earns a win’s points. The first tiebreak is Buchholz (BH), the sum of opponents’ points."}{" "}
-            Ties then go to the most wins, followed by points in games between
-            the tied players. If still tied, players share the rank.
+              t(
+                "A bye earns a win’s points. The first tiebreak is Buchholz (BH), the sum of opponents’ points.",
+              )}{" "}
+            {t(
+              "Ties then go to the most wins, followed by points in games between the tied players. If still tied, players share the rank.",
+            )}
           </p>
         )}
       </section>
@@ -582,18 +645,18 @@ function App() {
   return (
     <>
       {landing ? (
-        <Landing show={show}>
+        <Landing show={show} practice={() => leaveRoom(true)}>
           {returnError && (
             <div role="alert" className="homeWrap">
               <p className="message">
-                {returnError}{" "}
+                {t(returnError)}{" "}
                 {initialCode && (
                   <button className="link" onClick={initial}>
-                    Retry
+                    {t("Retry")}
                   </button>
                 )}{" "}
                 <button className="link" onClick={() => setReturnError("")}>
-                  Close
+                  {t("Close")}
                 </button>
               </p>
             </div>
@@ -605,42 +668,49 @@ function App() {
             <div className="wrap row">
               <button
                 className="brand"
-                aria-label="Weekend Chess home"
+                aria-label={t("Weekend Chess home")}
                 disabled={busy}
                 onClick={() => leaveRoom()}
               >
                 <Brand />
               </button>
               {!lobby && (
-                <nav aria-label="Game">
-                  {nav.map(([title, Icon]) => (
-                    <button
-                      key={title}
-                      className={page === title ? "active" : ""}
-                      onClick={() => setPage(title)}
-                    >
-                      <Icon />
-                      {duel
-                        ? { Standings: "Score", Schedule: "History" }[title] ||
-                          title
-                        : title}
-                    </button>
-                  ))}
+                <nav aria-label={t("Game")}>
+                  {nav
+                    .filter(([item]) => !duel || item !== "Match map")
+                    .map(([title, Icon]) => (
+                      <button
+                        key={title}
+                        className={page === title ? "active" : ""}
+                        aria-current={page === title ? "page" : undefined}
+                        onClick={() => setPage(title)}
+                      >
+                        <Icon />
+                        {t(
+                          duel
+                            ? { Standings: "Score", Schedule: "History" }[
+                                title
+                              ] || title
+                            : title,
+                        )}
+                      </button>
+                    ))}
                 </nav>
               )}
               <div className="roomLinks line">
+                <LanguagePicker />
                 <button
                   className="plain"
-                  aria-label="Home"
+                  aria-label={t("Home")}
                   onClick={() => leaveRoom()}
                   disabled={busy}
                 >
                   <House />
-                  <span>Home</span>
+                  <span>{t("Home")}</span>
                 </button>
                 <button className="outline" onClick={() => show("My games")}>
                   <History />
-                  My games
+                  {t("My games")}
                 </button>
               </div>
             </div>
@@ -650,17 +720,17 @@ function App() {
               <div className="line">
                 <button
                   className="leagueTitle"
-                  title="My games"
+                  title={t("My games")}
                   onClick={() => show("My games")}
                 >
-                  <h1>{league.name}</h1>
+                  <h1>{roomTitle}</h1>
                   <ChevronDown />
                 </button>
                 {isDemo ? (
-                  <span className="tag">Practice</span>
+                  <span className="tag">{t("Practice")}</span>
                 ) : (
                   <span className={"tag " + (online ? "live" : "")}>
-                    {online ? "Online" : "Offline"}
+                    {online ? t("Online") : t("Offline")}
                   </span>
                 )}
               </div>
@@ -668,20 +738,30 @@ function App() {
                 {!isDemo && (
                   <button className="link seat" onClick={() => show("My seat")}>
                     <KeyRound />
-                    My seat
+                    {t("My seat")}
                   </button>
                 )}
                 {game && page === "Play" && (
                   <>
                     <CalendarDays />
-                    {duel || arena ? "Game" : "Round"} {game.round} of{" "}
-                    {league.rounds || league.games.at(-1).round}
+                    {t(
+                      duel || arena
+                        ? "Game {n} of {total}"
+                        : "Round {n} of {total}",
+                      {
+                        n: game.round,
+                        total: league.rounds || league.games.at(-1).round,
+                      },
+                    )}
                     <i />
                   </>
                 )}
                 <Users />
-                {league.players.length}
-                {lobby ? "/" + league.capacity : ""} players
+                {t("{n} players", {
+                  n:
+                    league.players.length +
+                    (lobby ? "/" + league.capacity : ""),
+                })}
               </div>
             </div>
             {!isDemo && <EventInfo league={league} />}
@@ -696,26 +776,29 @@ function App() {
             )}
             {!isDemo && !online && (
               <p>
-                Reconnecting…{" "}
+                {t("Reconnecting…")}{" "}
                 <button
                   className="link"
                   onClick={() => request({ type: "resume", code: league.code })}
                 >
-                  Retry
+                  {t("Retry")}
                 </button>
               </p>
             )}
             {!isDemo && !lobby && page === "Schedule" && (
               <div className="scheduleIntro">
-                <h2>{duel ? "Duel history" : "Fixtures"}</h2>
+                <h2>{duel ? t("Duel history") : t("Fixtures")}</h2>
                 <p>
-                  {completed} of {league.games.length} played · Pick any match
-                  to play or watch.{" "}
+                  {t("{n} of {total} played", {
+                    n: completed,
+                    total: league.games.length,
+                  })}{" "}
+                  · {t("Pick any match to play or watch.")}{" "}
                   {!duel &&
                     !arena &&
                     (!league.format ||
                       ["single", "return"].includes(league.format)) &&
-                    "Dates are suggestions."}
+                    t("Dates are suggestions.")}
                 </p>
               </div>
             )}
@@ -725,18 +808,21 @@ function App() {
                   <Swords />
                   <div>
                     <strong>
-                      Game {league.games.length} · {league.games.at(-1).reason}
+                      {t("Game {n}", { n: league.games.length })} ·{" "}
+                      {t(league.games.at(-1).reason)}
                     </strong>
                     <h2>
                       {league.games.at(-1).result === "½–½"
-                        ? "Draw"
-                        : who(
-                            league.games.at(-1)[
-                              league.games.at(-1).result === "1–0"
-                                ? "white"
-                                : "black"
-                            ],
-                          ).name + " wins"}
+                        ? t("Draw")
+                        : t("{name} wins", {
+                            name: who(
+                              league.games.at(-1)[
+                                league.games.at(-1).result === "1–0"
+                                  ? "white"
+                                  : "black"
+                              ],
+                            ).name,
+                          })}
                     </h2>
                   </div>
                 </div>
@@ -747,17 +833,17 @@ function App() {
                       disabled={busy || !online}
                       onClick={() => rematch("rematch")}
                     >
-                      Request rematch
+                      {t("Request rematch")}
                     </button>
                   ) : league.rematch === me ? (
                     <>
-                      Rematch requested
+                      {t("Rematch requested")}
                       <button
                         className="outline"
                         disabled={busy}
                         onClick={() => rematch("cancelRematch")}
                       >
-                        Cancel
+                        {t("Cancel")}
                       </button>
                     </>
                   ) : (
@@ -767,14 +853,14 @@ function App() {
                         disabled={busy}
                         onClick={() => rematch("acceptRematch")}
                       >
-                        Accept rematch
+                        {t("Accept rematch")}
                       </button>
                       <button
                         className="outline"
                         disabled={busy}
                         onClick={() => rematch("declineRematch")}
                       >
-                        Decline
+                        {t("Decline")}
                       </button>
                     </>
                   )}
@@ -788,22 +874,23 @@ function App() {
                   <div>
                     <strong>
                       {champions.length > 1
-                        ? "Joint champions"
-                        : "League champion"}
+                        ? t("Joint champions")
+                        : t("League champion")}
                     </strong>
                     <h2>{champions.map((p) => p.name).join(" & ")}</h2>
                   </div>
                 </div>
                 <b>
-                  {!league.champion && ranked[0].points + " pts · "}
-                  {completed} games played
+                  {!league.champion &&
+                    ranked[0].points + " " + t("Pts") + " · "}
+                  {t("{n} games played", { n: completed })}
                 </b>
                 <button
                   className="outline"
                   onClick={() => show("Create tournament")}
                 >
                   <Plus />
-                  New season
+                  {t("New season")}
                 </button>
               </section>
             )}
@@ -812,7 +899,7 @@ function App() {
             ) &&
               !done && (
                 <p className="message">
-                  You have a bye this round and receive a win’s points.
+                  {t("You have a bye this round and receive a win’s points.")}
                 </p>
               )}
             {!lobby &&
@@ -829,14 +916,13 @@ function App() {
                     onClick={() => openGame(suggested)}
                   >
                     <Swords />
-                    Play against{" "}
-                    {
-                      who(
+                    {t("Play against {name}", {
+                      name: who(
                         suggested.white === me
                           ? suggested.black
                           : suggested.white,
-                      ).name
-                    }
+                      ).name,
+                    })}
                   </button>
                 </div>
               )}
@@ -847,41 +933,55 @@ function App() {
                     {canInvite ? <UserPlus /> : <Hourglass />}
                     <h2 aria-live="polite">
                       {duel
-                        ? "Waiting for your opponent"
+                        ? t("Waiting for your opponent")
                         : !host
-                          ? "Waiting for the host"
+                          ? t("Waiting for the host")
                           : early
-                            ? "Waiting for players"
-                            : "Everyone’s here"}
+                            ? t("Waiting for players")
+                            : t("Everyone’s here")}
                     </h2>
                   </div>
                   <p>
                     {duel
-                      ? "Send the invite to a friend. The board opens here when they join."
+                      ? t(
+                          "Send the invite to a friend. The board opens here when they join.",
+                        )
                       : !host
-                        ? "You’re in. The tournament will open here when the host starts it."
+                        ? t(
+                            "You’re in. The tournament will open here when the host starts it.",
+                          )
                         : early
-                          ? "Share this link with your group. Anyone with the link can take an open seat."
-                          : "All seats are filled. Start the tournament when you’re ready."}
+                          ? t(
+                              "Share this link with your group. Anyone with the link can take an open seat.",
+                            )
+                          : t(
+                              "All seats are filled. Start the tournament when you’re ready.",
+                            )}
                   </p>
+                  {canInvite && league.expiresAt && (
+                    <InviteExpiry until={league.expiresAt} />
+                  )}
                   {canInvite && (
                     <div className="joinCode">
                       <div>
-                        <small>Invite code</small>
+                        <small>{t("Invite code")}</small>
                         <code>{league.code}</code>
                       </div>
                       <button className="primary" onClick={() => copy(link)}>
                         <Copy />
-                        Copy invite link
+                        {t("Copy invite link")}
                       </button>
                     </div>
                   )}
                 </div>
                 <div className="lobbyBody">
                   <div className="row">
-                    <h3>Players</h3>
+                    <h3>{t("Players")}</h3>
                     <span className="muted">
-                      {league.players.length} of {league.capacity} joined
+                      {t("{n} of {total} joined", {
+                        n: league.players.length,
+                        total: league.capacity,
+                      })}
                     </span>
                   </div>
                   <div className="roster">
@@ -889,7 +989,7 @@ function App() {
                       <div className="line member" key={p.id}>
                         {avatar(p.id)}
                         {p.name}
-                        {p.id === me ? " (you)" : ""}
+                        {p.id === me ? " " + t("(you)") : ""}
                         {!i && <Crown />}
                         <Check className="ready" />
                       </div>
@@ -899,18 +999,20 @@ function App() {
                       (_, i) => (
                         <div className="line member vacant" key={i}>
                           <UserPlus />
-                          Open seat
+                          {t("Open seat")}
                         </div>
                       ),
                     )}
                   </div>
                   {duel ? (
                     <p>
-                      You play {league.hostColor}. White moves first. Colors
-                      swap after each accepted rematch.
+                      {t(
+                        "You play {color}. White moves first. Colors swap after each accepted rematch.",
+                        { color: t(league.hostColor) },
+                      )}
                     </p>
                   ) : (
-                    <p>{eventSummary(league)}</p>
+                    <p>{eventSummary(t, league)}</p>
                   )}
                   {host && !duel && (
                     <div className="line buttons">
@@ -923,10 +1025,12 @@ function App() {
                         }}
                       >
                         {!canStart
-                          ? "Need " + minimumPlayers + " players to start"
+                          ? t("Need {n} players to start", {
+                              n: minimumPlayers,
+                            })
                           : early
-                            ? "Start with " + league.players.length
-                            : "Start league"}
+                            ? t("Start with {n}", { n: league.players.length })
+                            : t("Start league")}
                       </button>
                     </div>
                   )}
@@ -935,17 +1039,19 @@ function App() {
                     onClick={() => show("My seat")}
                   >
                     <KeyRound />
-                    Save my private sign-in link
+                    {t("Save my private sign-in link")}
                   </button>
                 </div>
               </section>
             ) : page === "Play" && !game ? (
               <section className="card lobbyBody">
-                <h2>{done ? "Arena finished" : "Arena open"}</h2>
+                <h2>{done ? t("Arena finished") : t("Arena open")}</h2>
                 <p>
                   {done
-                    ? "There were no completed matches."
-                    : "Click Find opponent to enter the queue. You can play again after every result."}
+                    ? t("There were no completed matches.")
+                    : t(
+                        "Click Find opponent to enter the queue. You can play again after every result.",
+                      )}
                 </p>
               </section>
             ) : page === "Play" ? (
@@ -968,10 +1074,16 @@ function App() {
                       className="link recovery"
                       onClick={() => show("Record a forfeit")}
                     >
-                      Host · Record a no-show
+                      {t("Host · Record a no-show")}
                     </button>
                   )}
               </>
+            ) : page === "Match map" ? (
+              <MatchMap
+                {...{ league, ranked, me, avatar, who, openGame, isDemo }}
+                filter={mapFilter}
+                setFilter={setMapFilter}
+              />
             ) : page === "Standings" ? (
               table()
             ) : (
@@ -985,13 +1097,13 @@ function App() {
             )}
             {isDemo && (
               <div className="demoFoot">
-                Practice game · Play both sides here.{" "}
+                {t("Practice game · Play both sides here.")}{" "}
                 {
                   <button
                     className="link"
                     onClick={() => show("Create tournament")}
                   >
-                    Start a tournament with friends
+                    {t("Start a tournament with friends")}
                   </button>
                 }
               </div>
@@ -1001,7 +1113,7 @@ function App() {
       )}
       {notice && !modal && (
         <div role="status" className="toast">
-          {notice}
+          {t(notice)}
         </div>
       )}
       {modal && (
@@ -1011,8 +1123,9 @@ function App() {
           ) : modal === "Record a forfeit" ? (
             <>
               <p>
-                Choose the absent player. Their opponent receives a win. This is
-                final.
+                {t(
+                  "Choose the absent player. Their opponent receives a win. This is final.",
+                )}
               </p>
               {["white", "black"].map((side) => (
                 <button
@@ -1022,9 +1135,9 @@ function App() {
                   onClick={() => {
                     if (
                       confirm(
-                        "Record a forfeit loss for " +
-                          who(game[side]).name +
-                          "?",
+                        t("Record a forfeit loss for {name}?", {
+                          name: who(game[side]).name,
+                        }),
                       )
                     ) {
                       act({ type: "forfeit", absent: side });
@@ -1032,31 +1145,32 @@ function App() {
                     }
                   }}
                 >
-                  {who(game[side]).name} absent
+                  {t("{name} absent", { name: who(game[side]).name })}
                 </button>
               ))}
             </>
           ) : modal === "My seat" ? (
             <>
               <h3>
-                {who(me)?.name} · {league.name}
+                {who(me)?.name} · {roomTitle}
               </h3>
               <p>
-                This browser remembers you. Save your personal link to play from
-                another device. Anyone with this link can play as you. Keep it
-                private.
+                {t(
+                  "This browser remembers you. Save your personal link to play from another device. Anyone with this link can play as you. Keep it private.",
+                )}
               </p>
               <label>
-                Private sign-in link
+                {t("Private sign-in link")}
                 <input
                   type={reveal ? "text" : "password"}
                   readOnly
+                  dir="ltr"
                   value={personal}
                   onFocus={(e) => e.target.select()}
                 />
               </label>
               <button className="link" onClick={() => setReveal(!reveal)}>
-                {reveal ? "Hide private link" : "Show private link"}
+                {reveal ? t("Hide private link") : t("Show private link")}
               </button>
               <button
                 className="primary"
@@ -1065,14 +1179,16 @@ function App() {
                 }
               >
                 <KeyRound />
-                Copy private link
+                {t("Copy private link")}
               </button>
               <button
                 className="switch"
                 onClick={() => {
                   if (
                     confirm(
-                      "Have you saved your private link? You will need it to get back into this game.",
+                      t(
+                        "Have you saved your private link? You will need it to get back into this game.",
+                      ),
                     )
                   ) {
                     remember(league.code, null);
@@ -1080,7 +1196,7 @@ function App() {
                   }
                 }}
               >
-                Sign out of this game
+                {t("Sign out of this game")}
               </button>
             </>
           ) : modal === "My games" ? (
@@ -1088,28 +1204,31 @@ function App() {
           ) : modal === "Invite players" && canInvite ? (
             <>
               <p>
-                Anyone with this link can take an open seat. Send it only to
-                your friends.
+                {t(
+                  "Anyone with this link can take an open seat. Send it only to your friends.",
+                )}
               </p>
               <label>
-                {duel ? "Duel code" : "League code"}
+                {duel ? t("Duel code") : t("League code")}
                 <input
                   readOnly
+                  dir="ltr"
                   value={league.code}
                   onFocus={(e) => e.target.select()}
                 />
               </label>
               <label>
-                Invite link
+                {t("Invite link")}
                 <input
                   readOnly
+                  dir="ltr"
                   value={link}
                   onFocus={(e) => e.target.select()}
                 />
               </label>
               <button className="primary" onClick={() => copy(link)}>
                 <Copy />
-                Copy invite link
+                {t("Copy invite link")}
               </button>
             </>
           ) : ["Resign game", "Reset board", "Agree to draw"].includes(
@@ -1118,12 +1237,18 @@ function App() {
             <>
               <p>
                 {modal === "Reset board"
-                  ? "Clear this demo match and return to the starting position?"
+                  ? t(
+                      "Clear this demo match and return to the starting position?",
+                    )
                   : modal === "Agree to draw"
-                    ? "End this practice match with one point for each player?"
+                    ? t(
+                        "End this practice match with one point for each player?",
+                      )
                     : duel
-                      ? "Resign this duel? Your opponent wins this game."
-                      : "Resign and give your opponent the win? This cannot be undone."}
+                      ? t("Resign this duel? Your opponent wins this game.")
+                      : t(
+                          "Resign and give your opponent the win? This cannot be undone.",
+                        )}
               </p>
               <button
                 className="primary"
@@ -1139,7 +1264,7 @@ function App() {
                   close();
                 }}
               >
-                {modal}
+                {t(modal)}
               </button>
             </>
           ) : (
@@ -1148,27 +1273,30 @@ function App() {
                 <>
                   {early && (
                     <p className="summary">
-                      Lock the roster at {league.players.length} players? Any
-                      remaining seats will close.
+                      {t(
+                        "Start with {n} players and close the remaining seats?",
+                        { n: league.players.length },
+                      )}
                     </p>
                   )}
                   <p>
-                    {eventSummary(roster)}{" "}
+                    {eventSummary(t, roster)}{" "}
                     {arena
-                      ? "The arena timer starts immediately."
-                      : "The roster locks when you start."}
+                      ? t("The arena timer starts immediately.")
+                      : t("The roster locks when you start.")}
                   </p>
                   {expected !== league.players.length && (
                     <p className="message">
-                      A player just joined. Reopen this dialog to confirm the
-                      new roster.
+                      {t(
+                        "A player just joined. Reopen this dialog to confirm the new roster.",
+                      )}
                     </p>
                   )}
                   {arena ? (
                     <input type="hidden" name="start" value={weekend()} />
                   ) : (
                     <label>
-                      Suggested start date
+                      {t("Suggested start date")}
                       <input
                         type="date"
                         name="start"
@@ -1184,11 +1312,12 @@ function App() {
                     <Setup duel={modal === "1 vs 1 duel"} />
                   ) : (
                     <label>
-                      Invite link or code
+                      {t("Invite link or code")}
                       <input
                         name="code"
+                        dir="ltr"
                         required
-                        placeholder="16-character code"
+                        placeholder={t("16-character code")}
                         defaultValue={
                           modal === "Join game" ? "" : inviteCode || ""
                         }
@@ -1196,21 +1325,23 @@ function App() {
                     </label>
                   )}
                   <label>
-                    Your display name
+                    {t("Your display name")}
                     <input
                       required
                       autoComplete="nickname"
                       name="name"
+                      dir="auto"
                       maxLength={22}
-                      placeholder="Your name"
+                      placeholder={t("Your name")}
                     />
                   </label>
                 </>
               )}
               {modal !== "Start league" && (
                 <p>
-                  Save your private link under My seat to return on another
-                  device.
+                  {t(
+                    "Save your private link under My seat to return on another device.",
+                  )}
                 </p>
               )}
               <button
@@ -1222,16 +1353,16 @@ function App() {
                 }
               >
                 {busy
-                  ? "Connecting…"
+                  ? t("Connecting…")
                   : modal === "1 vs 1 duel"
-                    ? "Create duel"
-                    : modal}
+                    ? t("Create duel")
+                    : t(modal)}
               </button>
             </form>
           )}
           {notice && (
             <p role="status" className="message">
-              {notice}
+              {t(notice)}
             </p>
           )}
         </Modal>
@@ -1239,4 +1370,8 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(
+  <LanguageProvider>
+    <App />
+  </LanguageProvider>,
+);

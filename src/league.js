@@ -10,10 +10,10 @@ export function weekend() {
   ].join("-");
 }
 
-export function roundDate(league, round) {
+export function roundDate(league, round, locale = "en-US") {
   const d = new Date(league.start + "T12:00:00Z");
   d.setUTCDate(d.getUTCDate() + 7 * (round - 1));
-  return d.toLocaleDateString("en-US", {
+  return d.toLocaleDateString(locale, {
     weekday: "short",
     month: "short",
     day: "numeric",

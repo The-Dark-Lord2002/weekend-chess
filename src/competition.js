@@ -60,8 +60,6 @@ export function timeControl({ time = "off", minutes, increment }) {
   }
   throw Error("Choose a valid clock.");
 }
-export const clockName = (c) =>
-  c ? c.label + " · " + c.key + (c.daily ? " per move" : "") : "Untimed";
 export const formatName = (l) =>
   l.duel
     ? "1 vs 1"
@@ -73,44 +71,6 @@ export function groupPlan(n) {
   const size = Math.ceil(n / count);
   const spots = 2 ** Math.ceil(Math.log2(count + 1));
   return { count, spots, rounds: size - 1 + (size % 2) };
-}
-export function description(format, n, rounds, duration) {
-  if (format === "swiss")
-    return (
-      rounds +
-      " rounds · " +
-      rounds * Math.floor(n / 2) +
-      " matches. Similar scores pair after each round. No repeats."
-    );
-  if (format === "arena")
-    return (
-      duration +
-      " minutes. Queue for as many games as you like. Only results before the deadline count."
-    );
-  if (format === "groups") {
-    const { count, spots } = groupPlan(n);
-    return (
-      count +
-      " groups · " +
-      spots +
-      " playoff seats. Group winners and the best runners-up advance."
-    );
-  }
-  if (format === "knockout")
-    return (
-      Math.ceil(Math.log2(n)) +
-      " stages · Lose once and you’re out. Draws replay with colors swapped."
-    );
-  const legs = format === "return" ? 2 : 1;
-  return (
-    (n - 1 + (n % 2)) * legs +
-    " rounds · " +
-    (n * (n - 1) * legs) / 2 +
-    " matches · " +
-    (legs === 2
-      ? "Play each opponent with both colors."
-      : "Everyone plays once against each opponent.")
-  );
 }
 export const isDone = (l) =>
   l.format === "arena"

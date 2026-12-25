@@ -1,0 +1,249 @@
+.matchMap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(295px, 1fr);
+  align-items: start;
+  gap: 20px;
+  padding-bottom: 38px;
+}
+.matchMap .card {
+  min-width: 0;
+  overflow: hidden;
+}
+.matchMap .cardHead {
+  padding: 16px 19px;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 62px;
+}
+.liveOnly {
+  background: var(--soft);
+  color: var(--primary);
+  border-radius: 20px;
+  padding: 8px 13px;
+  font-size: 0.9rem;
+  gap: 6px;
+}
+.liveOnly[aria-pressed="true"]:not(:disabled) {
+  background: var(--primary);
+  color: white;
+}
+.mapFilters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 4px 19px 16px;
+}
+.mapFilters label {
+  margin: 0;
+  min-width: 0;
+}
+.mapFilters label select {
+  width: 100%;
+  margin-top: 5px;
+  font-size: 0.95rem;
+  text-overflow: ellipsis;
+}
+.pairList,
+.rankList {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  max-height: 65vh;
+  overscroll-behavior: contain;
+}
+.rankList {
+  max-height: 68vh;
+}
+.roundBlock h4 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 10px 19px;
+  background: #edf4e9;
+  color: #27553b;
+  font-size: 0.95rem;
+}
+.roundBlock h4 small {
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+.roundBlock p {
+  margin: 0;
+  padding: 9px 18px;
+}
+.mapPair {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) 14% minmax(0, 1fr) minmax(78px, 17%);
+  padding: 16px;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  min-height: 82px;
+}
+.mapPerson {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-size: 0.94rem;
+  text-align: start;
+}
+.mapPerson b,
+.rankPick b {
+  overflow-wrap: anywhere;
+  line-height: 1.28;
+}
+.mapPerson small,
+.mapCenter small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  color: var(--sub);
+  font-weight: 500;
+}
+.mapCenter small {
+  justify-content: center;
+}
+.mapCenter strong {
+  display: block;
+  color: var(--ink);
+  font-size: 1.03rem;
+}
+.mapPerson .stone {
+  border: 1px solid #9fac9d;
+  display: inline-block;
+}
+.mapPerson .stone.black {
+  border-color: transparent;
+}
+.mapPerson:nth-child(3) {
+  flex-direction: row-reverse;
+  text-align: end;
+}
+.mapPerson:nth-child(3) small {
+  justify-content: flex-end;
+}
+.mapWinner b,
+.mapCenter .onAir {
+  color: var(--primary);
+  font-weight: 800;
+}
+.mapWatch {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary);
+  font-size: 0.875rem;
+  flex-wrap: wrap;
+}
+.mapWatch .lucide {
+  width: 17px;
+}
+.rankPick {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  font-size: 0.95rem;
+}
+.rankPick > span:first-child {
+  width: 20px;
+  color: var(--sub);
+  text-align: center;
+}
+.rankPick strong {
+  margin-inline-start: auto;
+  font-size: 1.06rem;
+}
+.rankPick .gold {
+  flex: none;
+}
+.rankPick.highScore {
+  background: #fffae9;
+}
+.mapPair:hover:not(:disabled),
+.rankPick:hover:not(:disabled),
+.rankPick[aria-pressed="true"] {
+  background: var(--soft);
+}
+.rankPick[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+.matchMap button:focus-visible {
+  outline-offset: -3px;
+}
+@media (max-width: 1050px) {
+  .mapPerson .avatar {
+    width: 29px;
+    height: 29px;
+  }
+  .mapPerson {
+    gap: 6px;
+  }
+  .mapPair {
+    padding: 14px 10px;
+    gap: 6px;
+  }
+  .mapWatch {
+    flex-direction: column;
+  }
+}
+@media (max-width: 860px) {
+  .matchMap {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .mapRanks {
+    grid-row: 1;
+  }
+  .mapRanks .foot {
+    margin: 10px 0;
+  }
+  .rankList {
+    max-height: 180px;
+  }
+  .rankPick {
+    padding: 9px 16px;
+  }
+  .pairList {
+    max-height: 72vh;
+  }
+  .matchMap .cardHead {
+    min-height: 0;
+    padding: 12px 16px;
+  }
+}
+@media (max-width: 510px) {
+  .rankPick {
+    padding: 7px 12px;
+  }
+  .rankList {
+    max-height: 144px;
+  }
+  .mapPair {
+    grid-template-columns: minmax(0, 1fr) 17% minmax(0, 1fr) 18%;
+    font-size: 0.88rem;
+  }
+  .mapPerson .avatar {
+    display: none;
+  }
+  .mapPerson,
+  .mapCenter strong {
+    font-size: 0.9rem;
+  }
+  .mapPerson small,
+  .mapWatch {
+    font-size: 0.8rem;
+  }
+  .mapFilters {
+    padding: 6px 12px 12px;
+    gap: 9px;
+  }
+}

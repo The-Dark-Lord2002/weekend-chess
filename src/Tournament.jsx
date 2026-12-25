@@ -19,8 +19,7 @@ import {
   formats,
   swissMax,
   swissDefault,
-  description,
-  clockName,
+  groupPlan,
   formatName,
   displayTime,
   remaining,
@@ -29,6 +28,44 @@ import {
 } from "./competition";
 import { standings, roundDate } from "./league";
 
+import { useLanguage } from "./Language";
+function clockName(t, c) {
+  if (!c) return t("Untimed");
+  const key = c.daily ? t("{time} per move", { time: t(c.key) }) : c.key;
+  return t(c.label) + " · " + key;
+}
+function description(t, format, n, rounds, duration) {
+  if (format === "arena")
+    return t(
+      "{n} min. Play as often as you like. Only games finished in time count.",
+      { n: duration },
+    );
+  if (format === "groups") {
+    const { count, spots } = groupPlan(n);
+    return (
+      t("{n} groups · {m} playoff seats", { n: count, m: spots }) +
+      " · " +
+      t("Group winners and the best runners-up advance.")
+    );
+  }
+  if (format === "knockout")
+    return t(
+      "{n} stages. One loss eliminates you. Replay draws with colors reversed.",
+      { n: Math.ceil(Math.log2(n)) },
+    );
+  const legs = format === "return" ? 2 : 1;
+  const swiss = format === "swiss";
+  const r = swiss ? rounds : (n - 1 + (n % 2)) * legs;
+  return (
+    t("{n} rounds · {m} matches", { n: r, m: r * Math.floor(n / 2) }) +
+    " · " +
+    (swiss
+      ? t("Similar scores pair after each round. No repeats.")
+      : legs === 2
+        ? t("Play each opponent with both colors.")
+        : t("Everyone plays once against each opponent."))
+  );
+}
 const icons = [
   Flame,
   Zap,
@@ -41,6 +78,7 @@ const icons = [
 ];
 const speeds = [...presets, ["Custom", ["custom"]], ["Untimed", ["off"]]];
 function TimePicker({ arena }) {
+  const { t } = useLanguage();
   const [selected, select] = useState(arena ? "3+2" : "off");
   const active = speeds.findIndex(([, ...items]) =>
     items.some((t) => t[0] === selected),
@@ -49,7 +87,7 @@ function TimePicker({ arena }) {
   const [, seconds, inc] = options.find(([k]) => k === selected);
   return (
     <fieldset className="speed">
-      <legend>Time control</legend>
+      <legend>{t("Time control")}</legend>
       <div className="categories">
         {speeds.map(([title, first], i) => {
           const Icon = icons[i];
@@ -62,7 +100,7 @@ function TimePicker({ arena }) {
               onClick={() => select(first[0])}
             >
               <Icon />
-              {title}
+              {t(title)}
             </button>
           );
         })}
@@ -77,7 +115,7 @@ function TimePicker({ arena }) {
               aria-pressed={key === selected}
               onClick={() => select(key)}
             >
-              {key}
+              {t(key)}
             </button>
           ))}
         </div>
@@ -85,7 +123,7 @@ function TimePicker({ arena }) {
       {selected === "custom" ? (
         <div className="fields">
           <label>
-            Minutes
+            {t("Minutes")}
             <input
               name="minutes"
               type="number"
@@ -96,7 +134,7 @@ function TimePicker({ arena }) {
             />
           </label>
           <label>
-            Increment (sec)
+            {t("Increment (sec)")}
             <input
               name="increment"
               type="number"
@@ -110,20 +148,26 @@ function TimePicker({ arena }) {
       ) : (
         <p>
           {selected === "off"
-            ? "No clock. Play at your own pace."
+            ? t("No clock. Play at your own pace.")
             : name === "Daily"
-              ? selected + " per move. The timer resets after each move."
-              : (seconds < 60
-                  ? seconds + " seconds"
-                  : seconds / 60 + (seconds === 60 ? " minute" : " minutes")) +
-                " per player" +
-                (inc ? ", plus " + inc + "s per move." : " · No increment.")}
+              ? t("{time} per move", { time: t(selected) }) +
+                " · " +
+                t("The timer resets after each move.")
+              : t("{time} per player", {
+                  time:
+                    seconds < 60
+                      ? t("{n} seconds", { n: seconds })
+                      : t("{n} min", { n: seconds / 60 }),
+                }) +
+                " · " +
+                (inc ? t("+{n}s per move", { n: inc }) : t("No increment"))}
         </p>
       )}
       {["Bullet", "UltraBullet"].includes(name) && (
         <small>
-          Fast games are sensitive to connection speed. The server must receive
-          your move before time runs out.
+          {t(
+            "Fast games are sensitive to connection speed. The server must receive your move before time runs out.",
+          )}
         </small>
       )}
     </fieldset>
@@ -131,6 +175,7 @@ function TimePicker({ arena }) {
 }
 
 export function Setup({ duel }) {
+  const { t } = useLanguage();
   const [n, setN] = useState(4),
     [format, setFormat] = useState("single"),
     [rounds, setRounds] = useState(2),
@@ -147,7 +192,7 @@ export function Setup({ duel }) {
         <>
           <div className="fields">
             <label>
-              Format
+              {t("Format")}
               <select
                 value={format}
                 name="format"
@@ -160,13 +205,13 @@ export function Setup({ duel }) {
               >
                 {Object.entries(formats).map(([v, s]) => (
                   <option key={v} value={v}>
-                    {s}
+                    {t(s)}
                   </option>
                 ))}
               </select>
             </label>
             <label>
-              Players incl. you
+              {t("Players incl. you")}
               <select
                 name="capacity"
                 value={n}
@@ -174,7 +219,7 @@ export function Setup({ duel }) {
               >
                 {Array.from({ length: 31 }, (_, i) => (
                   <option key={i} value={i + 2}>
-                    {i + 2} players
+                    {t("{n} players", { n: i + 2 })}
                   </option>
                 ))}
               </select>
@@ -182,7 +227,7 @@ export function Setup({ duel }) {
           </div>
           {format === "swiss" && (
             <label>
-              Rounds
+              {t("Rounds")}
               <select
                 name="rounds"
                 value={rounds}
@@ -196,24 +241,26 @@ export function Setup({ duel }) {
           )}
           {format === "arena" && (
             <label>
-              Arena duration
+              {t("Arena duration")}
               <select
                 name="duration"
                 value={duration}
                 onChange={(e) => setDuration(Number(e.target.value))}
               >
-                {[15, 30, 45, 60, 90, 120, 180].map((t) => (
-                  <option key={t} value={t}>
-                    {t} minutes
+                {[15, 30, 45, 60, 90, 120, 180].map((minutes) => (
+                  <option key={minutes} value={minutes}>
+                    {t("{n} min", { n: minutes })}
                   </option>
                 ))}
               </select>
             </label>
           )}
-          <p className="summary">{description(format, n, rounds, duration)}</p>
+          <p className="summary">
+            {description(t, format, n, rounds, duration)}
+          </p>
           {format !== "knockout" && (
             <label>
-              Scoring
+              {t("Scoring")}
               <select
                 key={format}
                 name="scoring"
@@ -221,8 +268,8 @@ export function Setup({ duel }) {
                   ["swiss", "arena"].includes(format) ? "chess" : "football"
                 }
               >
-                <option value="football">Football · 3 / 1 / 0</option>
-                <option value="chess">Chess · 1 / ½ / 0</option>
+                <option value="football">{t("Football · 3 / 1 / 0")}</option>
+                <option value="chess">{t("Chess · 1 / ½ / 0")}</option>
               </select>
             </label>
           )}
@@ -234,29 +281,31 @@ export function Setup({ duel }) {
       />
       {duel ? (
         <label>
-          Your color
+          {t("Your color")}
           <select name="color" defaultValue="random">
-            <option value="random">Random</option>
-            <option value="white">White · Move first</option>
-            <option value="black">Black · Move second</option>
+            <option value="random">{t("Random")}</option>
+            <option value="white">{t("White · Move first")}</option>
+            <option value="black">{t("Black · Move second")}</option>
           </select>
         </label>
       ) : (
         <label>
-          League name
+          {t("League name")}
           <input
             name="league"
+            dir="auto"
             required
             maxLength={38}
-            placeholder="University Chess Club"
+            placeholder={t("University Chess Club")}
           />
         </label>
       )}
     </>
   );
 }
-export function eventSummary(l) {
+export function eventSummary(t, l) {
   return description(
+    t,
     l.format || (l.twice ? "return" : "single"),
     l.capacity,
     l.rounds,
@@ -277,6 +326,7 @@ export function calibrate(time) {
   if (Number.isFinite(time)) serverOffset = time;
 }
 export function Clock({ g, color, control, now }) {
+  const { t } = useLanguage();
   const running = g.clock && !g.result && onMove(g) === color;
   const ms = g.clock ? remaining(g, color, now) : control.base;
   return (
@@ -286,7 +336,8 @@ export function Clock({ g, color, control, now }) {
         (running ? " running" : "") +
         (running && ms <= 10000 ? " low" : "")
       }
-      aria-label={color + " remaining time"}
+      aria-label={t("Time left · {color}", { color: t(color) })}
+      dir="ltr"
     >
       <Clock3 />
       {displayTime(ms)}
@@ -294,6 +345,7 @@ export function Clock({ g, color, control, now }) {
   );
 }
 export function MatchStatus({ l, g, me, act, now, blocked }) {
+  const { t } = useLanguage();
   if (!l.control || g.result) return null;
   const mine = [g.white, g.black].includes(me);
   const ready = g.ready?.id === me;
@@ -302,19 +354,21 @@ export function MatchStatus({ l, g, me, act, now, blocked }) {
       <span>
         {g.clock
           ? now < g.clock.since
-            ? "Starts in " + Math.ceil((g.clock.since - now) / 1000)
-            : clockName(l.control)
+            ? t("Starts in {n}", { n: Math.ceil((g.clock.since - now) / 1000) })
+            : clockName(t, l.control)
           : !mine
-            ? "Waiting for players"
+            ? t("Waiting for players")
             : ready
               ? l.control.daily
-                ? "Waiting for opponent"
-                : "Waiting for opponent · " +
-                  Math.max(0, Math.ceil((g.ready.until - now) / 1000)) +
-                  "s"
+                ? t("Waiting for opponent")
+                : t("Waiting for opponent") +
+                  " · " +
+                  t("{n} seconds", {
+                    n: Math.max(0, Math.ceil((g.ready.until - now) / 1000)),
+                  })
               : g.ready
-                ? "Opponent ready"
-                : "Both players must be ready"}
+                ? t("Opponent ready")
+                : t("Both players must be ready")}
       </span>
       {mine && !g.clock && (
         <button
@@ -322,13 +376,14 @@ export function MatchStatus({ l, g, me, act, now, blocked }) {
           disabled={blocked}
           onClick={() => act({ type: ready ? "unready" : "ready" })}
         >
-          {ready ? "Cancel" : "Ready to play"}
+          {ready ? t("Cancel") : t("Ready to play")}
         </button>
       )}
     </div>
   );
 }
 export function Arena({ l, me, request, busy, playing }) {
+  const { t } = useLanguage();
   const now = useTime(!l.closed, 500);
   const queued = l.queue.find((q) => q.id === me);
   return (
@@ -337,16 +392,18 @@ export function Arena({ l, me, request, busy, playing }) {
         <AlarmClock />
         <b>
           {l.closed
-            ? "Arena finished"
-            : displayTime(Math.max(0, l.deadline - now)) + " left"}
+            ? t("Arena finished")
+            : t("{time} left", {
+                time: displayTime(Math.max(0, l.deadline - now)),
+              })}
         </b>
       </div>
       {!l.closed && !playing && (
         <>
           <span>
             {queued
-              ? "Looking for an opponent…"
-              : "The game starts four seconds after pairing."}
+              ? t("Looking for an opponent…")
+              : t("The game starts four seconds after pairing.")}
           </span>
           <button
             className={queued ? "outline" : "primary"}
@@ -355,42 +412,46 @@ export function Arena({ l, me, request, busy, playing }) {
               request({ code: l.code, type: queued ? "leaveQueue" : "queue" })
             }
           >
-            {queued ? "Leave queue" : "Find opponent"}
+            {queued ? t("Leave queue") : t("Find opponent")}
           </button>
         </>
       )}
-      {playing && <span>Only finished games count.</span>}
+      {playing && <span>{t("Only finished games count.")}</span>}
     </section>
   );
 }
 export function EventInfo({ league: l }) {
+  const { t } = useLanguage();
   return (
     <div className="eventInfo">
       <span>
         <Trophy />
-        {formatName(l)}
-        {l.rounds ? " · " + l.rounds + " rounds" : ""}
+        {t(formatName(l))}
+        {l.rounds ? " · " + t("{n} rounds", { n: l.rounds }) : ""}
       </span>
       <span>
         <Timer />
-        {clockName(l.control)}
+        {clockName(t, l.control)}
       </span>
       {!l.duel && l.format !== "knockout" && (
-        <span>{l.scoring === "chess" ? "1 / ½ / 0" : "3 / 1 / 0"} pts</span>
+        <span>
+          {l.scoring === "chess" ? "1 / ½ / 0" : "3 / 1 / 0"} {t("Pts")}
+        </span>
       )}
     </div>
   );
 }
-export function stageLabel(size) {
+export function stageLabel(t, size) {
   return size === 2
-    ? "Final"
+    ? t("Final")
     : size === 4
-      ? "Semifinals"
+      ? t("Semifinals")
       : size === 8
-        ? "Quarterfinals"
-        : "Last " + size;
+        ? t("Quarterfinals")
+        : t("Last {n}", { n: size });
 }
 export function Bracket({ l, who, openGame, short }) {
+  const { t } = useLanguage();
   const stages = l.playoffs || [];
   return (
     <>
@@ -399,16 +460,18 @@ export function Bracket({ l, who, openGame, short }) {
           <div className="cardHead row">
             <h3>
               <Trophy />
-              Playoffs
+              {t("Playoffs")}
             </h3>
-            {l.champion && <b>{who(l.champion).name} won</b>}
+            {l.champion && (
+              <b>{t("{name} wins", { name: who(l.champion).name })}</b>
+            )}
           </div>
           {(short ? stages.slice(-1) : [...stages].reverse()).map((stage) => (
             <div key={stage.round} className="stage">
-              <h4>{stageLabel(stage.remaining)}</h4>
+              <h4>{stageLabel(t, stage.remaining)}</h4>
               {stage.automatic.length > 0 && (
                 <p>
-                  Advance by bye ·{" "}
+                  {t("Advance by bye")} ·{" "}
                   {stage.automatic.map((id) => who(id).name).join(", ")}
                 </p>
               )}
@@ -423,7 +486,7 @@ export function Bracket({ l, who, openGame, short }) {
                     <span className={winner(g) === g.white ? "won" : ""}>
                       {who(g.white).name}
                     </span>
-                    <strong>{g.result || "vs"}</strong>
+                    <strong>{g.result || t("vs")}</strong>
                     <span className={winner(g) === g.black ? "won" : ""}>
                       {who(g.black).name}
                     </span>
@@ -432,15 +495,18 @@ export function Bracket({ l, who, openGame, short }) {
                 ))}
             </div>
           ))}
-          <p className="foot">Drawn games replay with colors reversed.</p>
+          <p className="foot">
+            {t("Drawn games replay with colors reversed.")}
+          </p>
         </section>
       )}
       {l.groups && (!short || !stages.length) && (
         <>
           <p>
-            {l.groups.length} group winners and {l.spots - l.groups.length} best
-            runners-up advance. Runners-up are compared by points per game, then
-            win rate. Random seeding breaks any remaining qualification ties.
+            {t(
+              "Qualify: {n} group winners and {m} runners-up. Ties for second are ranked by points per game, then win rate, then lots.",
+              { n: l.groups.length, m: l.spots - l.groups.length },
+            )}
           </p>
           <div className="schedule">
             {l.groups.map((ids, i) => {
@@ -454,18 +520,18 @@ export function Bracket({ l, who, openGame, short }) {
                   <div className="cardHead row">
                     <h3>
                       <Users />
-                      Group {String.fromCharCode(65 + i)}
+                      {t("Group {id}", { id: String.fromCharCode(65 + i) })}
                     </h3>
                   </div>
                   <table>
                     <thead>
                       <tr>
                         <th>#</th>
-                        <th>Player</th>
-                        <th>W</th>
-                        <th>D</th>
-                        <th>L</th>
-                        <th>Pts</th>
+                        <th>{t("Player")}</th>
+                        <th>{t("W")}</th>
+                        <th>{t("D")}</th>
+                        <th>{t("L")}</th>
+                        <th>{t("Pts")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -496,6 +562,7 @@ export function Bracket({ l, who, openGame, short }) {
   );
 }
 export function Fixtures({ l, me, who, openGame }) {
+  const { t, language } = useLanguage();
   const [mine, filter] = useState(false);
   const rounds = new Map();
   for (const g of l.games) {
@@ -513,14 +580,14 @@ export function Fixtures({ l, me, who, openGame }) {
       {!l.duel && me && (
         <div className="choices filter">
           <button aria-pressed={!mine} onClick={() => filter(false)}>
-            All games
+            {t("All games")}
           </button>
           <button aria-pressed={mine} onClick={() => filter(true)}>
-            My games
+            {t("My games")}
           </button>
         </div>
       )}
-      {!list.length && <p>No games yet.</p>}
+      {!list.length && <p>{t("No games yet.")}</p>}
       <div className="schedule">
         {list.map(([round, games]) => {
           const stage = stages.get(round);
@@ -538,18 +605,18 @@ export function Fixtures({ l, me, who, openGame }) {
               <div className="row cardHead">
                 <h3>
                   {stage
-                    ? stageLabel(stage.remaining)
-                    : (single ? "Game " : "Round ") + round}
+                    ? stageLabel(t, stage.remaining)
+                    : t(single ? "Game {n}" : "Round {n}", { n: round })}
                 </h3>
                 <span className="muted">
                   {single
-                    ? games[0].reason || "In progress"
+                    ? t(games[0].reason || "In progress")
                     : roundRobin
-                      ? roundDate(l, round)
-                      : games.filter((g) => g.result).length +
-                        " / " +
-                        games.length +
-                        " finished"}
+                      ? roundDate(l, round, language)
+                      : t("{n} of {total} played", {
+                          n: games.filter((g) => g.result).length,
+                          total: games.length,
+                        })}
                 </span>
               </div>
               {games.map((g) => {
@@ -563,7 +630,7 @@ export function Fixtures({ l, me, who, openGame }) {
                     <span>
                       <i className="stone" />
                       {who(g.white).name}
-                      {g.white === me ? " (you)" : ""}
+                      {g.white === me ? " " + t("(you)") : ""}
                     </span>
                     <strong>
                       {g.group != null && (
@@ -571,19 +638,19 @@ export function Fixtures({ l, me, who, openGame }) {
                       )}
                       {g.result ||
                         (g.ready
-                          ? "Ready"
+                          ? t("Ready")
                           : g.clock || g.moves.length
                             ? turn
-                              ? "Move"
-                              : "Live"
+                              ? t("Move")
+                              : t("Live")
                             : g.replayOf
-                              ? "Replay"
-                              : "vs")}
+                              ? t("Replay")
+                              : t("vs"))}
                     </strong>
                     <span>
                       <i className="stone black" />
                       {who(g.black).name}
-                      {g.black === me ? " (you)" : ""}
+                      {g.black === me ? " " + t("(you)") : ""}
                     </span>
                     <ChevronRight />
                   </button>
@@ -591,17 +658,20 @@ export function Fixtures({ l, me, who, openGame }) {
               })}
               {absentees.map((p) => (
                 <p key={p.id} className="foot">
-                  Bye · {p.name}
+                  {t("Bye")} · {p.name}
                 </p>
               ))}
               {bye && (
                 <p className="foot">
-                  Bye · {who(bye).name} gets a win’s points
+                  {t("Bye · {name} gets a win’s points", {
+                    name: who(bye).name,
+                  })}
                 </p>
               )}
               {stage?.automatic.length > 0 && (
                 <p className="foot">
-                  Byes · {stage.automatic.map((id) => who(id).name).join(", ")}
+                  {t("Byes")} ·{" "}
+                  {stage.automatic.map((id) => who(id).name).join(", ")}
                 </p>
               )}
             </section>

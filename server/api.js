@@ -3,6 +3,7 @@ import { schedule } from "../src/league.js";
 import { timeControl, swissMax } from "../src/competition.js";
 import { settings, launch, arenaQueue } from "./tournaments.js";
 import { expire, play } from "./clocks.js";
+const EMPTY_ROOM_LIFETIME = 60 * 60 * 1000;
 class GameError extends Error {}
 function check(ok, message) {
   if (!ok) throw new GameError(message);
@@ -63,6 +64,7 @@ async function handle(db, msg, now) {
       data = {
         league: {
           code,
+          expiresAt: now + EMPTY_ROOM_LIFETIME,
           name: duel ? "1 vs 1 duel" : clean(msg.league, 38),
           duel,
           control,
@@ -92,6 +94,13 @@ async function handle(db, msg, now) {
       data = JSON.parse(row.body);
     }
     const { league, keys } = data;
+    // Creation time is authoritative. Refreshing a seat never renews it.
+    if (league.expiresAt != null && now >= league.expiresAt) {
+      return {
+        expired: true,
+        error: "This room expired because nobody joined within an hour.",
+      };
+    }
     let player = keys[key];
     if (type === "create" || type === "join") {
       if (player) return { league, player, rev };
@@ -113,6 +122,8 @@ async function handle(db, msg, now) {
       player = random(10);
       keys[key] = player;
       league.players.push({ id: player, name });
+      // Commit the first guest and removal of the deadline in the same revision.
+      if (league.players.length === 2) delete league.expiresAt;
       if (league.duel && league.players.length === 2) {
         const pair =
           league.hostColor === "white"
