@@ -1,11 +1,13 @@
 import { LanguagePicker, LanguageProvider, useLanguage } from "./Language";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { refreshInterval } from "./live";
 import { generateKey, remember, saved, send } from "./online.js";
 import {
   CalendarDays,
   Network,
   ChevronDown,
+  FileDown,
   History,
   House,
   Copy,
@@ -40,6 +42,7 @@ import { Brand, Landing, GameChoices, MyGames } from "./Landing";
 import { awardsReady, finalStandings } from "./awardRules";
 import { Awards, useAwardsPage } from "./Awards";
 import { Cup } from "./Cup";
+import { ResultsPdf } from "./ResultsPdf";
 import { MatchMap } from "./MatchMap";
 import { useMatchEffects } from "./MatchEffects";
 import { useSounds } from "./sound";
@@ -349,20 +352,28 @@ function App() {
   const timed =
     ownOpen.some((g) => g.clock || g.ready) ||
     (arena && league.queue?.some((q) => q.id === me));
-  const pollMs =
-    timed && league.control && !league.control.daily
-      ? league.control.base <= 180000
-        ? 350
-        : 650
-      : 1700;
+  const pollMs = refreshInterval(
+    game,
+    me,
+    page === "Play" && (!league.control || game?.clock),
+    timed,
+  );
   useEffect(() => {
     const code = league.code;
     if (code === "demo") return;
     let stopped = false,
-      polling = false;
+      polling = false,
+      timer,
+      failures = 0;
+    function schedule(delay) {
+      clearTimeout(timer);
+      if (!stopped && !document.hidden) timer = setTimeout(poll, delay);
+    }
     async function poll() {
-      if (stopped || polling || pending.current || document.hidden) return;
+      if (stopped || polling || document.hidden) return;
+      if (pending.current) return schedule(90);
       polling = true;
+      const start = performance.now();
       try {
         const result = await send({
           type: "resume",
@@ -377,22 +388,32 @@ function App() {
           return;
         }
         if (result.error) {
+          failures++;
           setOnline(false);
           return;
         }
+        failures = 0;
         receive(result);
       } catch {
+        failures++;
         if (!stopped && !pending.current) setOnline(false);
       } finally {
         polling = false;
+        // Keep one request in flight and account for its travel time.
+        const elapsed = performance.now() - start;
+        schedule(
+          failures
+            ? Math.min(5000, 500 * 2 ** Math.min(4, failures - 1))
+            : Math.max(50, pollMs - elapsed),
+        );
       }
     }
-    const interval = setInterval(poll, pollMs);
+    schedule(pollMs);
     document.addEventListener("visibilitychange", poll);
     window.addEventListener("online", poll);
     return () => {
       stopped = true;
-      clearInterval(interval);
+      clearTimeout(timer);
       document.removeEventListener("visibilitychange", poll);
       window.removeEventListener("online", poll);
     };
@@ -440,10 +461,18 @@ function App() {
             result: null,
             offer: null,
             reason: null,
+            startedAt: null,
+            endedAt: null,
           });
         else if (action.type === "demoDraw")
           Object.assign(g, { result: "½–½", reason: "Draw by agreement" });
         else updateGame(g, g.moves.length % 2 ? g.black : g.white, data);
+        if (action.type !== "reset") {
+          const now = Date.now();
+          l.startedAt ??= now;
+          if (action.type === "move") g.startedAt ??= now;
+          if (g.result) g.endedAt = now;
+        }
         put("demo", l);
         setLeague(l);
       } catch (e) {
@@ -509,7 +538,7 @@ function App() {
     <Avatar index={league.players.findIndex((p) => p.id === id)} />
   );
   const awards = awardsReady(league);
-  const scores = standings(league);
+  const scores = useMemo(() => standings(league), [league]);
   const ranked = awards ? finalStandings(league, scores) : scores;
   const completed = league.games.filter((g) => g.result && !g.void).length;
   const done = isDone(league);
@@ -616,7 +645,11 @@ function App() {
         </section>
       );
     return (
-      <section className={"card ranks " + (short ? "compact" : "")}>
+      <section
+        className={
+          "card ranks " + (short ? "compact" : awards ? "finalScores" : "")
+        }
+      >
         <div className="cardHead row">
           <h3>
             <Trophy />{" "}
@@ -629,6 +662,11 @@ function App() {
           {short ? (
             <button className="link" onClick={() => setPage("Standings")}>
               {t("View all")}
+            </button>
+          ) : awards ? (
+            <button className="primary" onClick={() => show("Results PDF")}>
+              <FileDown />
+              {t("Results PDF")}
             </button>
           ) : (
             <span className="muted">
@@ -1210,7 +1248,9 @@ function App() {
       )}
       {modal && (
         <Modal key={modal} title={modal} close={close}>
-          {modal === "Create game" ? (
+          {modal === "Results PDF" && awards ? (
+            <ResultsPdf league={league} ranked={ranked} />
+          ) : modal === "Create game" ? (
             <GameChoices show={show} practice={() => leaveRoom(true)} />
           ) : modal === "Record a forfeit" ? (
             <>

@@ -15,7 +15,8 @@ import {
 import { Piece } from "./art";
 import { ResultNotice } from "./MatchEffects";
 import { Clock, MatchStatus, useTime } from "./Tournament";
-import { replay } from "./league";
+import { Chess } from "chess.js";
+import { boardHistory, previewMove } from "./live";
 
 const names = {
   k: "king",
@@ -40,7 +41,7 @@ function Tool({ label, icon: Icon, onClick, disabled }) {
 }
 export function Play({
   league,
-  game: g,
+  game,
   result,
   me,
   avatar,
@@ -54,18 +55,29 @@ export function Play({
   next,
 }) {
   const { t } = useLanguage();
+  // A move appears locally while the server is deciding it. Only a
+  // confirmed position can affect a score, sound or end-of-game notice.
+  const [preview, setPreview] = useState(null);
+  const g =
+    preview && !game.result && game.moves.length + 1 === preview.moves.length
+      ? preview
+      : game;
   const [flip, setFlip] = useState(g.black === me),
     [selected, select] = useState(null);
   const [promotion, promote] = useState(null),
     [at, setAt] = useState(null);
   const count = g.moves.length,
     ply = at === null ? count : Math.min(count, at);
-  const chess = useMemo(() => replay(g.moves.slice(0, ply)), [g.moves, ply]);
+  const cache = useRef([]);
   const history = useMemo(
-    () => replay(g.moves).history({ verbose: true }),
+    () => boardHistory(g.moves, cache.current),
     [g.moves],
   );
+  useEffect(() => {
+    cache.current = history;
+  }, [history]);
   const last = history[ply - 1];
+  const chess = useMemo(() => new Chess(last?.after), [last]);
   const notice = g.result && ply === count ? result : null;
   const side = chess.turn() === "w" ? "white" : "black",
     mine = isDemo || [g.white, g.black].includes(me);
@@ -75,12 +87,14 @@ export function Play({
   const canPlay =
     started &&
     !blocked &&
+    !preview &&
     !g.result &&
     ply === count &&
     (isDemo || g[side] === me);
-  const targets = selected
-    ? chess.moves({ square: selected, verbose: true })
-    : [];
+  const targets = useMemo(
+    () => (selected ? chess.moves({ square: selected, verbose: true }) : []),
+    [chess, selected],
+  );
   const moveList = useRef();
   useEffect(() => {
     select(null);
@@ -100,15 +114,27 @@ export function Play({
     promote(null);
     setAt(pos === count ? null : pos);
   }
+  async function submit(m) {
+    if (!m || !canPlay) return;
+    if (!isDemo) setPreview(previewMove(game, m, league.control, now));
+    try {
+      await act({
+        type: "move",
+        from: m.from,
+        to: m.to,
+        promotion: m.promotion,
+      });
+    } finally {
+      if (!isDemo) setPreview(null);
+    }
+  }
   function move(from, to) {
     if (!canPlay || !from) return;
-    const m = chess
-      .moves({ square: from, verbose: true })
-      .find((m) => m.to === to);
-    if (!m) return;
+    const legal = targets.filter((m) => m.from === from && m.to === to);
+    if (!legal.length) return;
     select(null);
-    if (m.promotion) promote({ from, to });
-    else act({ type: "move", from, to });
+    if (legal[0].promotion) promote(legal);
+    else submit(legal[0]);
   }
   function tap(sq, piece) {
     if (!canPlay) return;
@@ -236,7 +262,7 @@ export function Play({
                       piece: t(names[type]),
                     })}
                     onClick={() => {
-                      act({ type: "move", ...promotion, promotion: type });
+                      submit(promotion.find((m) => m.promotion === type));
                       promote(null);
                     }}
                   >

@@ -146,6 +146,7 @@ function qualify(l, round) {
   knockout(l, l.qualified, round);
 }
 export function launch(l, now) {
+  l.startedAt = now;
   const ids = l.players.map((p) => p.id).sort();
   switch (l.format) {
     case "swiss":
@@ -197,4 +198,5 @@ export function arenaQueue(l, player, now, join) {
   }
   const g = balanced(l, opponent.id, player, l.games.length + 1);
   g.clock = { white: l.control.base, black: l.control.base, since: now + 4000 };
+  g.startedAt = g.clock.since;
 }

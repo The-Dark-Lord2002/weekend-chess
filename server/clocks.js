@@ -41,6 +41,8 @@ export function expire(l, now) {
     if (!g.clock) continue;
     const side = onMove(g);
     if (!remaining(g, side, Math.min(l.deadline ?? now, now))) {
+      // A late poll must not shift the recorded moment of the flag.
+      g.endedAt = g.clock.since + g.clock[side];
       g.clock[side] = 0;
       const mate = canMate(g, side === "white" ? "black" : "white");
       g.result = mate ? (side === "white" ? "0–1" : "1–0") : "½–½";
@@ -53,6 +55,7 @@ export function expire(l, now) {
         result: "–",
         reason: "Arena ended · unscored",
         void: true,
+        endedAt: l.deadline,
         offer: null,
       });
     }
@@ -85,6 +88,7 @@ export function play(l, g, player, msg, now) {
       throw Error("Only the host can award an unstarted fixture.");
     g.result = msg.absent === "white" ? "0–1" : "1–0";
     g.reason = "Forfeit · host decision";
+    g.endedAt = now;
     g.offer = null;
     delete g.ready;
     progress(l);
@@ -118,6 +122,7 @@ export function play(l, g, player, msg, now) {
     }
     delete g.ready;
     g.clock = { white: c.base, black: c.base, since: now + 4000 };
+    g.startedAt = g.clock.since;
     return;
   }
   if (c && !g.clock && msg.type !== "resign")
@@ -126,11 +131,14 @@ export function play(l, g, player, msg, now) {
   const side = onMove(g);
   const left = g.clock ? remaining(g, side, now) : 0;
   updateGame(g, player, msg);
+  if (!g.clock && msg.type === "move" && g.moves.length === 1)
+    g.startedAt = now;
   if (g.clock && msg.type === "move") {
     g.clock[side] = c.daily ? c.base : left + c.inc;
     g.clock.since = now;
   } else if (g.clock && g.result) g.clock[side] = left;
   if (g.result) {
+    g.endedAt = now;
     delete g.ready;
     progress(l);
   }

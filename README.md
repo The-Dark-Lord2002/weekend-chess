@@ -34,13 +34,21 @@ UltraBullet, Bullet, Blitz, Rapid, Classical, Daily, Custom and Untimed are avai
 
 Select **Home** to return to the landing page. **My games** lists saved seats in this browser. Refreshing a room in the same tab reopens it. To invite a friend, use **Copy invite link** in the waiting room. Copying the board address does not give access to a seat. Clearing browser data signs you out. Lost seats cannot be recovered without a saved link or a signed-in device. The host cannot play for other members.
 
+## Share final results
+
+Once the tournament finishes, open **Standings → Results PDF**. Choose one of the nine languages, optionally include each scored game's result and timestamps, then select **Create PDF**. The language choice applies to the document only. Download the file or use **Share PDF** on devices that support file sharing.
+
+The **Weekly Chess** scorecard lists every player's display name, place, wins, draws, losses and points. It uses the official standings, including ties and knockout progression. Places 1–3 receive gold, silver and bronze. Places 4–8 receive copper, and the remaining places receive iron.
+
+The file is created in your browser and links to the public homepage. It includes no seat keys or room codes. Share the file with people you trust to see the players' names. Times use the exporting device's time zone. Older games may show a scheduled date or a dash where a timestamp was never recorded.
+
 ## Development
 
 Use Node 24 and run `npm ci`, `npm test` and `npm run dev`. For a single local server use `npm run build` followed by `npm start`. The app serves the web client and JSON endpoint on port 3000 by default. Keep the SQLite database on a persistent volume. Set DB_PATH to a new file when upgrading from the Socket.IO demo.
 
 ## Hosting
 
-The website and API run on one origin. Visible clients request updates every 0.35–1.7 seconds, depending on the clock. A server validates each action with chess.js and conditionally updates the league revision to prevent concurrent overwrites. Only a hash of each personal sign-in key is persisted server-side. The league code grants lobby entry until the roster fills.
+The website and API run on one origin. Active players see a local move preview while the server validates it. The client discards rejected moves and checks for the opponent's response every 200 ms while waiting on the board. It slows down on other screens and pauses in hidden tabs. A server validates each action with chess.js and conditionally updates the league revision to prevent concurrent overwrites. Only a hash of each personal sign-in key is persisted server-side. The league code grants lobby entry until the roster fills.
 
 The hosted Worker build uses `npm run build:site` and the D1 binding DB. Apply schema migrations from drizzle in order. The Worker bundles the full client and serves the same league API as the local server. GitHub Pages by itself can only serve static files.
 
