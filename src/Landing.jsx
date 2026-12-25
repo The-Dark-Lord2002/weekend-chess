@@ -1,6 +1,7 @@
 import { LanguagePicker, useLanguage } from "./Language";
 import React from "react";
 import { Avatar, Piece } from "./art";
+import { menuHighlight } from "./menuHighlight";
 import { SettingsButton } from "./Settings";
 import { Learn } from "./Learn";
 import { SiteGuide } from "./SiteGuide";
@@ -110,6 +111,7 @@ export function Landing({ page, show, children, practice }) {
             </button>
             <div
               className="learnLinks"
+              {...menuHighlight}
               id="pageLinks"
               role="navigation"
               data-open={menu}

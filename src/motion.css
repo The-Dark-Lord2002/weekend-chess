@@ -1,0 +1,153 @@
+/* The menu's actual hit areas stay still while the pill moves underneath. */
+@media (min-width: 1001px) {
+  header :is(.learnLinks, nav) {
+    position: relative;
+    isolation: isolate;
+  }
+  header :is(.learnLinks, nav)::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    top: 50%;
+    left: -10px;
+    width: calc(var(--item-width, 0px) + 20px);
+    height: 42px;
+    border-radius: 999px;
+    background: var(--soft);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--primary) 12%, transparent);
+    transform: translate(var(--item-x, 0px), -50%);
+    opacity: 0;
+  }
+  header :is(.learnLinks, nav)[data-highlight]::before {
+    opacity: 1;
+  }
+  header :is(.learnLinks a, nav button) {
+    position: relative;
+    border-radius: 999px;
+  }
+  header nav button {
+    align-self: center;
+    min-height: 44px;
+  }
+  header
+    :is(.learnLinks a, nav button):is([aria-current], :focus-visible, :hover) {
+    color: var(--primary);
+    text-decoration: none;
+  }
+  /* A small persistent mark distinguishes the current page from a hover. */
+  header :is(.learnLinks a, nav button)::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -4px;
+    margin-inline: auto;
+    width: 22px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--primary);
+    transform: scaleX(0);
+  }
+  header :is(.learnLinks a, nav button)[aria-current]::after {
+    transform: scaleX(1);
+  }
+  header :is(.settingsButton, .languagePicker, .homeAction, .outline) {
+    border-radius: 999px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-motion="on"],
+  :root[data-motion="on"] :is(dialog, .roster, .pairList, .rankList, .list) {
+    scroll-behavior: smooth;
+  }
+  header :is(a, button, .languagePicker) {
+    transition:
+      color 160ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease;
+  }
+  header :is(.lucide, .brand img),
+  .guideSteps summary svg:last-child {
+    transition: transform 230ms cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+
+  @media (min-width: 1001px) {
+    /* Fade in at the first link, then glide between adjacent labels. */
+    header :is(.learnLinks, nav)::before {
+      transition: opacity 150ms ease;
+    }
+    header :is(.learnLinks, nav)[data-highlight="slide"]::before {
+      transition:
+        transform 240ms cubic-bezier(0.22, 0.8, 0.25, 1),
+        width 220ms ease-out,
+        opacity 150ms ease;
+    }
+    header :is(.learnLinks a, nav button)::after {
+      transition: transform 200ms ease;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :root[data-motion="on"]
+      header
+      :is(a, button):is(:hover, :focus-visible)
+      .lucide {
+      transform: translateY(-2px);
+    }
+    :root[data-motion="on"]
+      header
+      .settingsButton:is(:hover, :focus-visible)
+      .lucide {
+      transform: rotate(32deg);
+    }
+    :root[data-motion="on"]
+      header
+      .languagePicker:is(:hover, :focus-within)
+      svg:last-of-type {
+      transform: translateY(2px);
+    }
+    :root[data-motion="on"] header .brand:is(:hover, :focus-visible) img {
+      transform: translateY(-2px) rotate(-6deg);
+    }
+  }
+
+  /* Only animate content entering the viewport. No scroll listeners or timers. */
+  @supports (animation-timeline: view()) and
+    (animation-range: entry 0% entry 75%) {
+    .landing :is(.steps > div, .guideList > div, .guideSteps summary, .byline) {
+      animation: sectionArrival linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+  }
+  .guideSteps details[open] .topicBody {
+    animation: sectionArrival 220ms ease-out;
+  }
+  @media (max-width: 1000px) {
+    .learnLinks[data-open="true"] {
+      animation: menuArrival 160ms ease-out;
+    }
+  }
+}
+
+@keyframes sectionArrival {
+  from {
+    opacity: 0.6;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes menuArrival {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

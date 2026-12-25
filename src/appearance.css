@@ -498,9 +498,6 @@
   ) {
   color: var(--primary);
 }
-[data-theme="dark"] .landing .learnLinks a[aria-current] {
-  box-shadow: inset 0 -3px var(--primary);
-}
 [data-theme="dark"]
   :is(
     .landing .intro .privateNote,
@@ -522,7 +519,7 @@
     .fixture strong,
     .fixture svg,
     .focusTip,
-    nav button,
+    nav button:where(:not([aria-current], :focus-visible, :hover)),
     td,
     th,
     .icon
@@ -576,8 +573,7 @@
     .gameSound:hover,
     .outline:hover:not(:disabled),
     .mineToggle:hover,
-    .fixture:hover,
-    .learnLinks a:hover
+    .fixture:hover
   ) {
   background: var(--soft);
   color: var(--primary);

@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { Avatar } from "./art";
 import { AppearanceProvider } from "./Appearance";
+import { menuHighlight } from "./menuHighlight";
 import { SettingsButton, Settings } from "./Settings";
 import { PlayerIdentity } from "./PlayerIdentity";
 import { Play } from "./play";
@@ -56,6 +57,7 @@ import "./languages.css";
 import "./awards.css";
 import "./guides.css";
 import "./appearance.css";
+import "./motion.css";
 
 const prefix = "wc2:";
 const get = (key) => JSON.parse(localStorage.getItem(prefix + key) || "null");
@@ -811,7 +813,7 @@ function App() {
                 <Brand />
               </button>
               {!lobby && (
-                <nav aria-label={t("Game")}>
+                <nav {...menuHighlight} aria-label={t("Game")}>
                   {(duel ? duelNav : nav).map(([title, Icon]) => (
                     <button
                       key={title}
