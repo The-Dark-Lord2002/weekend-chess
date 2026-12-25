@@ -11,7 +11,7 @@
 .gameSound:hover {
   background: #dcebdc;
 }
-.celebration {
+.matchNotice {
   pointer-events: none;
   position: fixed;
   inset: 0;
@@ -23,7 +23,7 @@
   width: 100%;
   height: 100%;
 }
-.winBanner {
+.resultBanner {
   position: relative;
   margin: max(22px, env(safe-area-inset-top)) auto 0;
   display: flex;
@@ -43,7 +43,7 @@
     winArrival 0.44s cubic-bezier(0.15, 0.83, 0.31, 1.22) both,
     winExit 0.36s ease 3.5s forwards;
 }
-.winMedal {
+.resultMedal {
   display: grid;
   place-items: center;
   flex: none;
@@ -55,34 +55,75 @@
   border: 2px solid #ffebaa;
   box-shadow: 0 0 0 4px #ffd25920;
 }
-.winMedal svg {
+.resultMedal svg {
   width: 28px;
   height: 28px;
 }
-.winBanner strong {
+.resultBanner strong {
   font:
     800 1.37rem/1.3 Manrope,
     sans-serif;
 }
-.winBanner [role="status"] {
+.resultBanner [role="status"] {
   overflow-wrap: anywhere;
   min-width: 0;
 }
-.winDetails {
+.resultDetails {
   color: #e3f2d5;
   margin-top: 3px;
   font-size: 0.99rem;
 }
-.winBanner button {
+.resultBanner button {
   pointer-events: auto;
   width: 36px;
   height: 36px;
   flex: none;
   border-radius: 50%;
 }
-.winBanner button:hover:not(:disabled) {
+.resultBanner button:hover:not(:disabled) {
   background: #ffffff19;
   color: white;
+}
+/* Let the king tip over with the three bells. Keep the final pose for
+   players who prefer reduced motion. */
+.lossBanner {
+  background: linear-gradient(110deg, #42343c, #242535 85%);
+  border-color: #e6b29a;
+}
+.lossBanner .resultMedal {
+  background: linear-gradient(135deg, #ffe2cc, #de9c80);
+  border-color: #ffdbc4;
+  box-shadow: 0 0 0 4px #ffd5c01a;
+}
+.lossBanner .resultDetails {
+  color: #ffe1d1;
+}
+.lossBanner .piece {
+  width: 36px;
+  height: 36px;
+  transform: rotate(80deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lossBanner .piece {
+    animation: kingFalls 0.66s ease-in-out both;
+  }
+}
+@keyframes kingFalls {
+  0% {
+    transform: rotate(0);
+  }
+  33% {
+    transform: rotate(12deg);
+  }
+  67% {
+    transform: rotate(86deg);
+  }
+  83% {
+    transform: rotate(73deg);
+  }
+  100% {
+    transform: rotate(80deg);
+  }
 }
 @keyframes winArrival {
   from {
@@ -101,7 +142,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .winBanner {
+  .resultBanner {
     animation: none;
   }
   .celebration canvas {

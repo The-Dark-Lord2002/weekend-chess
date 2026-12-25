@@ -17,23 +17,25 @@ export function gameFeedback(previous, current) {
   const watching =
     board && previous.board === board ? league.games[board - 1] : null;
   const before = watching && oldGame(watching);
-  const win = league.games.find(
-    (g) =>
-      !g.void &&
-      g.result &&
-      winner(g) &&
-      (practice ? g === watching : winner(g) === me) &&
-      oldGame(g) &&
-      !oldGame(g).result,
-  );
+  const finished = league.games.find((g) => {
+    if (g.void || !winner(g)) return false;
+    if (practice ? g !== watching : me !== g.white && me !== g.black)
+      return false;
+    const prior = oldGame(g);
+    return prior && !prior.result;
+  });
   const title = champion && !previous.champion;
+  if (finished && !practice && winner(finished) !== me && !title) {
+    return { cue: "loss", outcome: "loss", game: finished };
+  }
   const event = {
     cue: null,
-    victory: title ? "champion" : win ? "game" : null,
-    game: win,
+    outcome: title ? "champion" : finished ? "win" : null,
+    game: finished,
   };
-  if (win?.reason === "Checkmate") event.cue = "mate";
-  else if (win || title) event.cue = "win";
+  if (finished?.reason === "Checkmate" && (practice || winner(finished) === me))
+    event.cue = "mate";
+  else if (finished || title) event.cue = "win";
   else if (before && !before.result && !watching.void) {
     if (watching.result) {
       event.cue =
@@ -67,6 +69,11 @@ export const cues = {
   win: [
     ["bell", 0, 0.72, 0.23],
     ["bell", 0.16, 1.08, 0.19],
+  ],
+  loss: [
+    ["bell", 0, 0.84, 0.22],
+    ["bell", 0.22, 0.7, 0.2],
+    ["bell", 0.44, 0.56, 0.19],
   ],
   end: [
     ["take", 0, 0.71, 0.56],

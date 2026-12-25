@@ -353,5 +353,6 @@
   "Game sounds": "游戏音效",
   "Mute sounds": "关闭音效",
   "Enable sounds": "开启音效",
-  "You won!": "你赢了！"
+  "You won!": "你赢了！",
+  "You lost": "你输了"
 }

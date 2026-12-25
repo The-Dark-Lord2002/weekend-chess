@@ -353,5 +353,6 @@
   "Game sounds": "صداهای بازی",
   "Mute sounds": "قطع صدا",
   "Enable sounds": "فعال کردن صدا",
-  "You won!": "برنده شدید!"
+  "You won!": "برنده شدید!",
+  "You lost": "بازی را باختید"
 }

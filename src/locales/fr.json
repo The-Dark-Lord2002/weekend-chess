@@ -353,5 +353,6 @@
   "Game sounds": "Sons du jeu",
   "Mute sounds": "Couper le son",
   "Enable sounds": "Activer le son",
-  "You won!": "Vous avez gagné !"
+  "You won!": "Vous avez gagné !",
+  "You lost": "Vous avez perdu"
 }

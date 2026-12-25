@@ -353,5 +353,6 @@
   "Game sounds": "أصوات اللعب",
   "Mute sounds": "كتم الصوت",
   "Enable sounds": "تشغيل الصوت",
-  "You won!": "لقد فزت!"
+  "You won!": "لقد فزت!",
+  "You lost": "خسرت المباراة"
 }

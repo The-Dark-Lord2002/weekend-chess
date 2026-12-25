@@ -50,12 +50,12 @@ test("only a newly committed move on the current board makes a move sound", () =
   }
 });
 
-test("checkmate sounds once for both sides and spectators, with fireworks for the winner or practice", () => {
-  for (const [me, expected] of [
-    ["A", null],
-    ["B", "game"],
-    ["C", null],
-    [null, "game"],
+test("checkmate gives each player one personal result and keeps spectators neutral", () => {
+  for (const [me, expected, cue] of [
+    ["A", "loss", "loss"],
+    ["B", "win", "mate"],
+    ["C", null, "mate"],
+    [null, "win", "mate"],
   ]) {
     const game = room(me);
     if (!me) game.league.code = "demo";
@@ -73,8 +73,8 @@ test("checkmate sounds once for both sides and spectators, with fireworks for th
     const previous = structuredClone(game);
     play("d8", "h4");
     const event = gameFeedback(previous, game);
-    assert.equal(event.cue, "mate");
-    assert.equal(event.victory, expected);
+    assert.equal(event.cue, cue);
+    assert.equal(event.outcome, expected);
     assert.equal(gameFeedback(game, structuredClone(game)), null);
     assert.equal(gameFeedback(null, game), null);
   }
@@ -83,7 +83,7 @@ test("checkmate sounds once for both sides and spectators, with fireworks for th
 test("resignation, timeouts, shared draws and unscored boards stay distinct", () => {
   for (const [reason, result, cue] of [
     ["Resignation", "1–0", "win"],
-    ["Time expired", "0–1", "end"],
+    ["Time expired", "0–1", "loss"],
     ["Draw by agreement", "½–½", "draw"],
     ["Stalemate", "½–½", "draw"],
   ]) {
@@ -92,13 +92,52 @@ test("resignation, timeouts, shared draws and unscored boards stay distinct", ()
     Object.assign(after.league.games[0], { reason, result });
     assert.equal(gameFeedback(before, after).cue, cue);
     assert.equal(
-      gameFeedback(before, after).victory,
-      cue === "win" ? "game" : null,
+      gameFeedback(before, after).outcome,
+      ["win", "loss"].includes(cue) ? cue : null,
     );
   }
   const after = room();
   Object.assign(after.league.games[0], { result: "–", void: true });
   assert.equal(gameFeedback(room(), after), null);
+});
+
+test("a loss plays exactly three descending bells with distinct attacks", () => {
+  assert.deepEqual(
+    cues.loss.map(([sample]) => sample),
+    ["bell", "bell", "bell"],
+  );
+  assert.equal(cues.loss[0][1], 0);
+  for (let i = 1; i < cues.loss.length; i++) {
+    assert.ok(cues.loss[i][1] - cues.loss[i - 1][1] >= 0.15);
+    assert.ok(cues.loss[i][2] < cues.loss[i - 1][2]);
+  }
+});
+
+test("only the losing seat hears the bells, including when off the board", () => {
+  for (const reason of [
+    "Resignation",
+    "Time expired",
+    "Forfeit · host decision",
+  ]) {
+    for (const me of ["A", "B", "C"]) {
+      const before = room(me);
+      const after = structuredClone(before);
+      const game = after.league.games[0];
+      Object.assign(game, { result: "1–0", reason });
+      const event = gameFeedback(before, after);
+      assert.equal(event.cue, me === "B" ? "loss" : me === "A" ? "win" : "end");
+      assert.equal(
+        event.outcome,
+        me === "B" ? "loss" : me === "A" ? "win" : null,
+      );
+      before.board = after.board = null;
+      assert.equal(
+        gameFeedback(before, after)?.cue,
+        me === "B" ? "loss" : me === "A" ? "win" : undefined,
+      );
+      assert.equal(gameFeedback(after, structuredClone(after)), null);
+    }
+  }
 });
 
 test("a new champion can celebrate from standings even when another match decides first place", () => {
@@ -110,7 +149,7 @@ test("a new champion can celebrate from standings even when another match decide
   });
   assert.equal(gameFeedback(before, after), null);
   after.champion = true;
-  assert.equal(gameFeedback(before, after).victory, "champion");
+  assert.equal(gameFeedback(before, after).outcome, "champion");
   assert.equal(gameFeedback(after, structuredClone(after)), null);
 });
 
@@ -125,7 +164,7 @@ test("every sound cue uses short local PCM samples and stays below clipping", ()
       assert.equal(file.readUInt16LE(20), 1);
       assert.equal(file.readUInt16LE(22), 1);
       assert.equal(file.readUInt32LE(24), 24000);
-      assert.ok(time >= 0 && time < 0.3 && rate > 0 && volume > 0);
+      assert.ok(time >= 0 && time < 0.5 && rate > 0 && volume > 0);
       assert.ok(file.length > 1000 && file.length < 48044);
     }
     // Samples decay quickly. Check the actual combined waveform at 24 kHz.

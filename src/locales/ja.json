@@ -353,5 +353,6 @@
   "Game sounds": "対局音",
   "Mute sounds": "音をオフにする",
   "Enable sounds": "音をオンにする",
-  "You won!": "あなたの勝ちです！"
+  "You won!": "あなたの勝ちです！",
+  "You lost": "あなたの負けです"
 }
